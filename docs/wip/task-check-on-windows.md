@@ -39,8 +39,9 @@
 4. [x] `TestWriteMarkReplacesTheOldFileRatherThanWritingOverIt` (`syncedfolder`) proves the replacement in a way that holds on Windows too. `os.SameFile` reads identity when called there, so comparing two `os.Stat` results can't tell. For example, hold the old file open and check it still reads the old mark, if Windows allows the rename over it.
    - Failing: `devicemarks_test.go:162: the mark was written over in place…` (a false alarm).
    - No red, no green: the test passes on Windows once its old file is statted through an open handle (`statThroughHandle`), which reads the file identity at once. Shown able to fail by making `WriteMark` write in place. Refactor: nothing to change.
-5. [ ] `tokenstore` file tests: the mode checks skip on Windows, with the reason, and the rest of each test still runs: `TestFile_KeepsEachServersTokenApartInAPrivateFileUnderItsNormalisedAddress` and `TestFile_MakesAnExistingWiderFilePrivateWhenItSavesATokenInIt`.
+5. [x] `tokenstore` file tests: the mode checks skip on Windows, with the reason, and the rest of each test still runs: `TestFile_KeepsEachServersTokenApartInAPrivateFileUnderItsNormalisedAddress` and `TestFile_MakesAnExistingWiderFilePrivateWhenItSavesATokenInIt`.
    - Failing: `file mode = 666; want 600`.
+   - No red, no green: the test already failed on Windows (`file mode = 666; want 600`), and now passes through `requirePrivateMode`, which skips the mode check on Windows. Refactor: nothing to change.
 6. [ ] `TestRenameFileRewritesAndMovesAFile` (`scripts/internal/project`): the executable-bit check skips on Windows, which has none, and the rest still runs.
    - Failing: `cmd/zenith/run.sh mode = -rw-rw-rw-, want -rwxr-xr-x`.
 7. [ ] `TestLoginSaysWhoIsSignedInAndWhereTheTokenIsKept` (`cli`) fakes the browser in a way that runs on Windows. Today it's a `#!/bin/sh` script using `curl`, which Windows can't start, so the sign-in waits forever and the package times out after 10 minutes. For example, the test binary as the browser (Go's helper-process pattern), or an opener the test passes in. Check other tests that set `BROWSER` the same way.
@@ -54,6 +55,7 @@
 11. [ ] Taskfile: `task check` on Windows skips `e2e:terminal` and says why, instead of stopping. Then `task check` passes on Windows from start to finish.
 12. [ ] CI: the `go-windows` job runs the Go unit tests (with `-race`, the `devsignin` tests, and the init tool's tests) and the acceptance tests, as `task test:go` and `task accept` do. Set up a C compiler only if `windows-latest` lacks one. Rename the job's display name. Check the job goes green on the branch.
 13. [ ] Docs and finish: `docs/ci-cd.md` (the workflows table says "five jobs" and leaves out `go-windows`; say what the Windows job runs and why, in the doc's style), README Prerequisites (the 64-bit C compiler `-race` needs on Windows, if not there already), the token file's privacy on Windows in `docs/sign-in.md`, and CLAUDE.md's Commands row for `task e2e:terminal` if needed. Tick the TODO.md item with a "Done" note, and delete this file. No `@wip` tags to remove.
+   - Checked by hand 2026-11-27 (task 5): `icacls %AppData%\starter` lists only `NT AUTHORITY\SYSTEM`, `BUILTIN\Administrators`, and the user, each with full control, inherited from `AppData\Roaming`.
 
 ## Changes to the plan
 - 2026-11-25 (task 1): added 9b (the pre-commit `go-fmt` hook fails on Windows, found when committing task 1) and 9c (`task wip:next` needs `awk`, missing on Windows), as `task check` passing doesn't cover them but each cycle needs them.

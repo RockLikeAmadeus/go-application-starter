@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/zalando/go-keyring"
@@ -44,9 +45,7 @@ func TestFile_KeepsEachServersTokenApartInAPrivateFileUnderItsNormalisedAddress(
 	if err != nil {
 		t.Fatal(err)
 	}
-	if mode := info.Mode().Perm(); mode != 0o600 {
-		t.Errorf("file mode = %o; want 600", mode)
-	}
+	requirePrivateMode(t, info)
 }
 
 func TestFile_KeepsServersWhoseAddressesDifferOnlyInTheCaseOfTheirPathsApart(t *testing.T) {
@@ -86,9 +85,7 @@ func TestFile_MakesAnExistingWiderFilePrivateWhenItSavesATokenInIt(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if mode := info.Mode().Perm(); mode != 0o600 {
-		t.Errorf("file mode = %o; want 600", mode)
-	}
+	requirePrivateMode(t, info)
 }
 
 func TestAppStores_KeepTheirTokensApartFromTheCommandLines(t *testing.T) {
@@ -125,4 +122,18 @@ func TestAppStores_KeepTheirTokensApartFromTheCommandLines(t *testing.T) {
 			t.Errorf("command line Read = %q, %v; want its own token", got, err)
 		}
 	})
+}
+
+// requirePrivateMode checks that only the owner can read the file. Windows has
+// no Unix file modes (Go reports 666 or 444), so the check is left out there:
+// the file stays private through its settings folder, which Windows lets only
+// the user and administrators read.
+func requirePrivateMode(t *testing.T, info os.FileInfo) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		return
+	}
+	if mode := info.Mode().Perm(); mode != 0o600 {
+		t.Errorf("file mode = %o; want 600", mode)
+	}
 }
