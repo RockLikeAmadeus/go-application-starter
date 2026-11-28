@@ -296,6 +296,13 @@ tasks:
       - golangci-lint fmt ./...
       - pnpm --dir web format
 
+  fmt:check:
+    desc: "Check that Go files are formatted (all of them, or those given after --; the pre-commit hook calls it)"
+    cmds:
+      # Task runs this in its own shell on every OS, which lefthook's shell may not.
+      - cmd: 'test -z "$(gofmt -l {{.CLI_ARGS | default "."}})" || { echo "run: task fmt"; exit 1; }'
+        silent: true
+
   # ---------------------------------------------------------------- tests
   test:
     desc: Unit tests (Go + web) — the TDD inner loop
