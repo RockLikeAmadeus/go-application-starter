@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -42,8 +43,11 @@ func TestRenameFileRewritesAndMovesAFile(t *testing.T) {
 	if want := "# Runs Zenith.\nexec zenith\n"; string(data) != want {
 		t.Errorf("cmd/zenith/run.sh = %q, want %q", data, want)
 	}
-	if info, err := os.Stat(renamed); err != nil || info.Mode().Perm() != 0o755 {
-		t.Errorf("cmd/zenith/run.sh mode = %v (err %v), want -rwxr-xr-x", info.Mode().Perm(), err)
+	// Windows has no executable bit (Go reports 666), so the check is left out there.
+	if runtime.GOOS != "windows" {
+		if info, err := os.Stat(renamed); err != nil || info.Mode().Perm() != 0o755 {
+			t.Errorf("cmd/zenith/run.sh mode = %v (err %v), want -rwxr-xr-x", info.Mode().Perm(), err)
+		}
 	}
 	if _, err := os.Stat(filepath.Join(dir, "cmd", "old-notes")); !os.IsNotExist(err) {
 		t.Errorf("cmd/old-notes still exists (err %v), want it removed once empty", err)

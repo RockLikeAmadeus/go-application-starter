@@ -42,8 +42,9 @@
 5. [x] `tokenstore` file tests: the mode checks skip on Windows, with the reason, and the rest of each test still runs: `TestFile_KeepsEachServersTokenApartInAPrivateFileUnderItsNormalisedAddress` and `TestFile_MakesAnExistingWiderFilePrivateWhenItSavesATokenInIt`.
    - Failing: `file mode = 666; want 600`.
    - No red, no green: the test already failed on Windows (`file mode = 666; want 600`), and now passes through `requirePrivateMode`, which skips the mode check on Windows. Refactor: nothing to change.
-6. [ ] `TestRenameFileRewritesAndMovesAFile` (`scripts/internal/project`): the executable-bit check skips on Windows, which has none, and the rest still runs.
+6. [x] `TestRenameFileRewritesAndMovesAFile` (`scripts/internal/project`): the executable-bit check skips on Windows, which has none, and the rest still runs.
    - Failing: `cmd/zenith/run.sh mode = -rw-rw-rw-, want -rwxr-xr-x`.
+   - No red, no green: the test already failed on Windows (the mode above), and now skips the mode check there. Refactor: nothing to change.
 7. [ ] `TestLoginSaysWhoIsSignedInAndWhereTheTokenIsKept` (`cli`) fakes the browser in a way that runs on Windows. Today it's a `#!/bin/sh` script using `curl`, which Windows can't start, so the sign-in waits forever and the package times out after 10 minutes. For example, the test binary as the browser (Go's helper-process pattern), or an opener the test passes in. Check other tests that set `BROWSER` the same way.
    - Failing: `panic: test timed out after 10m0s`, in its `credential_store` subtest.
 8. [ ] `TestInfoNamesTheSettingsFile` (`cli`), "none, when the default one can't be created": make the settings folder unusable in a way that holds on Windows, where `chmod 0o500` doesn't stop creating files. For example, a file where the folder should be.
