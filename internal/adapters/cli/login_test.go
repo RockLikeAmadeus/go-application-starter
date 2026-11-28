@@ -7,8 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -122,6 +120,29 @@ func signInServer(t *testing.T) *httptest.Server {
 	return srv
 }
 
+// followingTheAddress is a sign-in whose browser is the test itself: it
+// requests the address as a browser would, so it runs on every operating
+// system. Its token is kept in the given settings folder, as bootstrap does
+// for the command line.
+func followingTheAddress(settings string) func(config.Config) (*clientsignin.Client, func(string) error, error) {
+	return func(cfg config.Config) (*clientsignin.Client, func(string) error, error) {
+		folder, err := config.AppFolder(computer(settings, nil))
+		if err != nil {
+			return nil, nil, err
+		}
+		client, _, err := bootstrap.NewClientSignInFor(cfg, folder, bootstrap.CommandLine)
+		follow := func(address string) error {
+			go func() {
+				if response, err := http.Get(address); err == nil {
+					response.Body.Close()
+				}
+			}()
+			return nil
+		}
+		return client, follow, err
+	}
+}
+
 // A finished sign-in says who is signed in, and where the token is kept, in
 // words that differ for the credential store, for a file used because that
 // store is unavailable, and for a file chosen with credential_store.
@@ -145,22 +166,22 @@ func TestLoginSaysWhoIsSignedInAndWhereTheTokenIsKept(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setup()
 			settings := t.TempDir()
-			t.Setenv("XDG_CONFIG_HOME", settings)
-			browser := filepath.Join(t.TempDir(), "browser")
-			if err := os.WriteFile(browser, []byte("#!/bin/sh\ncurl -s -L \"$1\" >/dev/null\n"), 0o755); err != nil {
-				t.Fatal(err)
-			}
-			t.Setenv("BROWSER", browser)
 			srv := signInServer(t)
 
-			out, err := runCLIWith(t, computer(settings, tt.vars), "--storage", "memory", "--server", srv.URL, "login")
+			var out bytes.Buffer
+			cmd := cli.NewRootCmd(bootstrap.New, bootstrap.NewBilling, followingTheAddress(settings), computer(settings, tt.vars), &out)
+			cmd.SetArgs([]string{"--storage", "memory", "--server", srv.URL, "login"})
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+
+			err := cmd.ExecuteContext(ctx)
 
 			if err != nil {
 				t.Fatalf("login: %v", err)
 			}
 			want := "Signed in to " + srv.URL + " as Ada. " + tt.kept + "\n"
-			if out != want {
-				t.Errorf("login output = %q, want %q", out, want)
+			if out.String() != want {
+				t.Errorf("login output = %q, want %q", out.String(), want)
 			}
 		})
 	}
