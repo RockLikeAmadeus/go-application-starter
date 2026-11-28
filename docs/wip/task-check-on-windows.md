@@ -51,7 +51,9 @@
 8. [x] `TestInfoNamesTheSettingsFile` (`cli`), "none, when the default one can't be created": make the settings folder unusable in a way that holds on Windows, where `chmod 0o500` doesn't stop creating files. For example, a file where the folder should be.
    - Failing: the output names `…\starter\config.toml` instead of `Settings file: none`.
    - No red, no green: the test already failed on Windows; it now puts a file where the `starter` folder should be (holds on every OS), so the settings file can't be created. Shown able to fail by leaving the file out. No production change. Refactor: nothing to change.
-9. [ ] `TestMainRunsInAGitRepository` (`scripts/initproject`) builds the tool with `.exe` on Windows, so it can start it.
+9. [x] `TestMainRunsInAGitRepository` (`scripts/initproject`) builds the tool with `.exe` on Windows, so it can start it.
+   - Failing: `exec: "…initproject": executable file not found in %PATH%`.
+   - No red, no green: the test already failed on Windows (above), and now builds to `initproject.exe` there. Shown able to fail by the old name. No production change; no other copy outside `test/terminal`. Refactor: nothing to change.
 9b. [ ] The lefthook `go-fmt` pre-commit command runs on Windows. Today `gofmt -l {staged_files} | (! grep .) || (…)` stops with "syntax error: unexpected end of file" there, so every commit is refused (task 1 was committed with `--no-verify`, as agreed). For example, a `task` command the hook calls. Check the other hooks in `lefthook.yml` the same way.
 9c. [ ] `task wip:next` runs on Windows. Today it stops with `"awk": executable file not found in $PATH` from PowerShell, as Git for Windows keeps `awk` out of the PATH.
 10. [ ] Run `task test:go` on Windows from start to finish once tasks 2 to 9 are done, and fix anything they hid. The packages that timed out or stopped early may still hide failures: `cli` timed out at task 7, and `test:go` stopped after its first command. `gen:check`, `lint`, `test:web`, and `e2e` already pass on Windows (2026-11-25).

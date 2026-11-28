@@ -3,12 +3,17 @@ package main_test
 import (
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
 
 func TestMainRunsInAGitRepository(t *testing.T) {
-	bin := filepath.Join(t.TempDir(), "initproject")
+	name := "initproject"
+	if runtime.GOOS == "windows" {
+		name += ".exe" // Windows starts only files with an executable extension
+	}
+	bin := filepath.Join(t.TempDir(), name)
 	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)
 	}
