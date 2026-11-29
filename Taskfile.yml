@@ -147,8 +147,7 @@ tasks:
       # which @VERSION@ becomes the package version.
       INFO: "{{.BIN}}/windows/info.json"
     cmds:
-      - mkdir -p {{.BIN}}/windows
-      - sed 's/@VERSION@/{{.PACKAGE_VERSION}}/g' build/desktop/windows/info.json > {{.INFO}}
+      - go run ./scripts/fillversion build/desktop/windows/info.json {{.INFO}} {{.PACKAGE_VERSION}}
       - "{{.WAILS}} generate syso -arch amd64 -icon build/desktop/windows/icon.ico -manifest build/desktop/windows/app.manifest -info {{.INFO}} -out {{.SYSO}}"
       - defer: rm -f {{.SYSO}}
       # Only go build targets Windows, so go tool wails3 above runs here.
@@ -312,7 +311,7 @@ tasks:
 
   test:go:
     cmds:
-      - go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./scripts/wipnext/ ./test/terminal/term/... {{.CLI_ARGS}}
+      - go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./scripts/wipnext/ ./scripts/fillversion/ ./test/terminal/term/... {{.CLI_ARGS}}
       # The dev sign-in's tests, built only with its tag.
       - go test -race -tags devsignin ./internal/bootstrap/ {{.CLI_ARGS}}
       # template:start
