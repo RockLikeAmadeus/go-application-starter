@@ -28,7 +28,7 @@ All of it is **GitHub Actions**, which is built into GitHub: no other service or
 
 | Workflow | Starts on | What it does |
 |---|---|---|
-| `ci.yml` | a pull request; a push to `main`; a `v*` tag | The checks `task check` runs, as five jobs: Go (lint, unit, acceptance, terminal journeys), Web (lint, types, format, unit), generated code is up to date, browser e2e, and then the Docker image. The image job waits for the other four, and publishes the server's image to the repository's **Packages** (GHCR) only on a push, not for a pull request. |
+| `ci.yml` | a pull request; a push to `main`; a `v*` tag | The checks `task check` runs, as six jobs, which [the CI jobs](#the-ci-jobs) describes. The Docker image job waits for the other five. It publishes the server's image to the repository's **Packages** (GHCR) only on a push, not for a pull request. |
 | `deploy.yml` | `ci.yml` finishing | Deploys the image CI just built to Fly.io: a push to `main` goes to **staging**, a `v*` tag to **production**, and then a smoke test asks the new server's `/readyz`. Only after a successful CI run, and only once deploys are switched on (below). |
 | `release.yml` | a `v*` tag; **Run workflow** | On a tag or a click, two desktop jobs build the installers and save them as artifacts: the Linux `.deb`, `.rpm` and AppImage, and the Windows setup `.exe` (cross-compiled on Linux). On a tag only, GoReleaser builds the CLI for Linux, macOS, and Windows and creates the GitHub Release, and then `publish` adds the installers to it. A click never publishes anything. |
 
@@ -41,9 +41,44 @@ So, for each thing you do:
 | push a `v*` tag | CI, then Deploy to production; and Release, which publishes the GitHub Release ([below](#making-a-release)) |
 | click **Run workflow** on Release | the desktop jobs only |
 
+### The CI jobs
+
+`ci.yml` splits the checks into jobs, so that they run side by side on separate machines and a red job shows which kind of check failed. The name in the first column is the one GitHub shows on a pull request.
+
+| Job | Runner | What it runs |
+|---|---|---|
+| Go (lint, unit, acceptance) | Linux | golangci-lint, the Go unit tests with the race detector, the init tool's tests, the Godog acceptance tests, and the terminal journeys. A Postgres service container gives the Postgres tests a database, so none of them skip. |
+| Go on Windows (unit, acceptance) | Windows | The Go unit tests with the race detector, the dev sign-in's tests, the init tool's tests, and the Godog acceptance tests. |
+| Web (lint, typecheck, unit) | Linux | ESLint, the TypeScript type check, Prettier's format check, and the Vitest unit tests. |
+| Generated code is up to date | Linux | Regenerates the API code from `api/openapi.yaml`, and fails if the result differs from the committed code. |
+| E2E (playwright-bdd) | Linux | Builds the web app, and runs the browser journeys in Chromium, WebKit, and Firefox. |
+| Docker image | Linux | Builds the server's image once the other five are green, and publishes it on a push. |
+
+A **service container** is a Docker container that GitHub starts beside a job, here the same Postgres that `task db:up` starts on your computer. The **race detector** (`go test -race`) watches the tests for two goroutines touching the same memory without a lock. It is built with cgo, Go's bridge to C, so it needs a 64-bit C compiler on the machine.
+
+```mermaid
+flowchart LR
+    go["Go (Linux)"] --> image["Docker image"]
+    win["Go on Windows"] --> image
+    web["Web"] --> image
+    gen["Generated code"] --> image
+    e2e["E2E"] --> image
+```
+
+**Why there is a Windows job.** The project is developed on Windows as well as on Linux and macOS, and Windows behaves differently in ways that only a Windows machine shows. For example, Windows refuses to delete a file that a program still has open, and it has no Unix file modes. A test that passes on Linux can fail or hang there. The Windows job runs what `task test:go` and `task accept` run, so that `task check` keeps passing on Windows.
+
+The Windows job leaves some checks to the Linux jobs, for these reasons:
+
+- The Postgres tests skip, because GitHub's Windows machines can't start Linux service containers. The Linux Go job runs them.
+- The terminal journeys run only on Unix, because they need a pseudo-terminal (a program that acts as a terminal window, so a test can type into the CLI and TUI and read the screen). On Windows, `task check` (through `task e2e:terminal`) prints a line saying it skips them. `task test:init` leaves out the new project's terminal journeys too, and gives the reason in its verbose output (`task test:init -- -v`).
+- A few tests that remove a data folder the app still holds open skip on Windows, as do the three acceptance scenarios tagged `@removes-data-folder`. Windows refuses the removal, so the situation can't be set up, and the Linux jobs still prove the behaviour.
+- Lint, the web tests, and the browser tests depend little on the operating system. Running them on Windows too would mostly cost time.
+
+GitHub's `windows-latest` machine already has MinGW's `gcc` on its `PATH`, so the job needs no step to install a C compiler.
+
 ### Keeping CI in step with `task check`
 
-`ci.yml` runs the same commands as `task check`, written out step by step rather than calling Task. When you add a check, a test folder, or a browser to `task check` or `task setup`, add it to `ci.yml` too, or CI quietly stops covering it. (CI once lacked the WebKit and Firefox browsers the phone e2e tests use, and failed the first time it ran them.)
+`ci.yml` runs the same commands as `task check`, written out step by step rather than calling Task. When you add a check, a test folder, or a browser to `task check` or `task setup`, add it to `ci.yml` too, or CI quietly stops covering it. A new Go test folder or test command goes in both Go jobs, the Linux one and the Windows one. (CI once lacked the WebKit and Firefox browsers the phone e2e tests use, and failed the first time it ran them.)
 
 `ci.yml`'s branch must match your repository's default branch (`main`). Under another name, pushes run no CI at all, and nothing says so.
 

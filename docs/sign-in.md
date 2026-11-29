@@ -464,7 +464,7 @@ Not chosen:
 The `credential_store` setting (`STARTER_CREDENTIAL_STORE`) chooses where:
 
 - **`system`,** the default, keeps the token in the operating system's credential store. That is the Keychain on macOS, the Credential Manager on Windows, and the Secret Service on Linux, which GNOME Keyring and KWallet provide over D-Bus. The [`zalando/go-keyring`](https://github.com/zalando/go-keyring) library talks to all three, in pure Go. The credential store encrypts the token and unlocks it with the person's login. Where there is no credential store, as on a server or in a container with no desktop session, the token goes to the file below instead, and `starter login` says so.
-- **`file`** keeps the token only in `tokens.json`, in the app's folder in the user's settings folder (`~/.config/starter/tokens.json` on Linux). The file is readable only by its owner (mode `0600`). This suits CI, the terminal journeys, and people who don't want the credential store to prompt them. It also means a test never touches the developer's own credential store.
+- **`file`** keeps the token only in `tokens.json`, in the app's folder in the user's settings folder (`~/.config/starter/tokens.json` on Linux, and `%AppData%\starter\tokens.json` on Windows). On Linux and macOS, the file is readable only by its owner, because the app gives it the Unix file mode `0600`. Windows has no such file modes, so the privacy comes from the folder instead. Windows lets only the user, administrators, and the system itself open the user's `AppData\Roaming` folder, and the `starter` folder inherits those permissions. You can see them with `icacls "%AppData%\starter"` in a Command Prompt. This suits CI, the terminal journeys, and people who don't want the credential store to prompt them. It also means a test never touches the developer's own credential store.
 
 Tokens are keyed by the server's address, with its scheme and host in lower case and no trailing slash. So the command line can be signed in to several servers at once, and `https://App.example.com/` and `https://app.example.com` share one token. In the credential store, the tokens are filed under the service name `go-application-starter`, which `task rename` changes with the rest of the project's names. [docs/configuration.md](configuration.md) has the setting's full rules.
 
@@ -581,7 +581,7 @@ sequenceDiagram
 **Where the apps keep their token.** The desktop app follows the `credential_store` setting, as the command line does, in the same settings folder:
 
 - With `system`, the token goes to the operating system's credential store under the service name `go-application-starter-app`, beside the command line's `go-application-starter`. Where there is no credential store, it falls back to the file below. Unlike the command line, the app doesn't say when it falls back.
-- With `file`, the token goes to `app-tokens.json`, beside the command line's `tokens.json`, readable only by its owner (mode `0600`).
+- With `file`, the token goes to `app-tokens.json`, beside the command line's `tokens.json`. It is kept private in the same way as `tokens.json`: by its file mode on Linux and macOS, and by the settings folder's permissions on Windows.
 
 The Android app always keeps its token in `app-tokens.json` in its private storage, whatever the setting says. Android has no Secret Service for go-keyring to talk to, and only the app itself can read its private storage.
 
