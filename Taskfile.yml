@@ -364,7 +364,10 @@ tasks:
   e2e:terminal:
     desc: "Terminal journeys (Godog): the built starter and server programs, run in a terminal (Unix only; e.g. task e2e:terminal -- --godog.tags=@wip)"
     cmds:
-      - go test ./test/terminal/ -count=1 {{.CLI_ARGS}}
+      - cmd: echo "Skipping the terminal journeys, which run on Unix only (they need a pseudo-terminal). Linux CI runs them."
+        platforms: [windows]
+      - cmd: go test ./test/terminal/ -count=1 {{.CLI_ARGS}}
+        platforms: [linux, darwin]
 
   check:
     desc: Everything CI runs, in order
