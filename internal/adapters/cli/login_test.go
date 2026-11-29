@@ -120,11 +120,11 @@ func signInServer(t *testing.T) *httptest.Server {
 	return srv
 }
 
-// followingTheAddress is a sign-in whose browser is the test itself: it
+// signInFactoryWithFakeBrowser makes sign-ins whose browser is the test itself: it
 // requests the address as a browser would, so it runs on every operating
 // system. Its token is kept in the given settings folder, as bootstrap does
 // for the command line.
-func followingTheAddress(settings string) func(config.Config) (*clientsignin.Client, func(string) error, error) {
+func signInFactoryWithFakeBrowser(settings string) cli.SignInFactory {
 	return func(cfg config.Config) (*clientsignin.Client, func(string) error, error) {
 		folder, err := config.AppFolder(computer(settings, nil))
 		if err != nil {
@@ -169,7 +169,7 @@ func TestLoginSaysWhoIsSignedInAndWhereTheTokenIsKept(t *testing.T) {
 			srv := signInServer(t)
 
 			var out bytes.Buffer
-			cmd := cli.NewRootCmd(bootstrap.New, bootstrap.NewBilling, followingTheAddress(settings), computer(settings, tt.vars), &out)
+			cmd := cli.NewRootCmd(bootstrap.New, bootstrap.NewBilling, signInFactoryWithFakeBrowser(settings), computer(settings, tt.vars), &out)
 			cmd.SetArgs([]string{"--storage", "memory", "--server", srv.URL, "login"})
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
