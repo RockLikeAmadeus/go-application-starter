@@ -312,7 +312,7 @@ tasks:
 
   test:go:
     cmds:
-      - go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./test/terminal/term/... {{.CLI_ARGS}}
+      - go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./scripts/wipnext/ ./test/terminal/term/... {{.CLI_ARGS}}
       # The dev sign-in's tests, built only with its tag.
       - go test -race -tags devsignin ./internal/bootstrap/ {{.CLI_ARGS}}
       # template:start
@@ -337,19 +337,7 @@ tasks:
     desc: "What a cycle needs from docs/wip/: the links, decisions and open tasks, without the finished tasks or the plan-change log (task wip:next -- docs/wip/<slug>.md for one feature)"
     silent: true
     cmds:
-      - |
-        files="{{.CLI_ARGS}}"
-        for file in ${files:-docs/wip/*.md}; do
-          [ -f "$file" ] || { echo "No feature in progress."; continue; }
-          echo "== $file"
-          awk '
-            /^## / { skip_section = /Changes to the plan/; skip_task = 0 }
-            skip_section { next }
-            /^- \[x\]/ { skip_task = 1; next }
-            skip_task && /^[[:space:]]+[^[:space:]]/ { next }
-            { skip_task = 0; print }
-          ' "$file"
-        done
+      - go run ./scripts/wipnext {{.CLI_ARGS}}
 
   # template:start
   test:init:
