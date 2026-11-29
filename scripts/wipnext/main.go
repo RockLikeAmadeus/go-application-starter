@@ -12,8 +12,8 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
+	"strings"
 )
 
 const wipGlob = "docs/wip/*.md"
@@ -41,7 +41,7 @@ func Run(fsys fs.FS, files []string, w io.Writer) error {
 		}
 	}
 	for _, file := range files {
-		file = filepath.ToSlash(file)
+		file = strings.ReplaceAll(file, "\\", "/")
 		data, err := fs.ReadFile(fsys, file)
 		if err != nil {
 			if _, err := fmt.Fprintln(w, "No feature in progress."); err != nil {
