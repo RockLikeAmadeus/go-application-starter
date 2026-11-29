@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"syscall"
 )
 
 // appFolder is the app's folder in the user's settings folder.
@@ -56,7 +57,7 @@ func LocalConfigFile(env Env) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if _, err := os.Stat(file); errors.Is(err, fs.ErrNotExist) {
+	if _, err := os.Stat(file); errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
 		return "", nil
 	}
 	return file, nil
