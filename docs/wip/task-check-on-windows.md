@@ -69,7 +69,9 @@
    - Red: `TestRunLeavesOutNumberedFinishedTasksAndTheirNotes` failed: `1. [x]`, `3b. [x]` and `12. [x]` tasks and their notes were printed.
    - Green: `finishedTask` in `scripts/wipnext/main.go` matches `- [x]` and `N. [x]` (with letters). Checked on this file: no ticked task, every open one printed.
    - Refactor: nothing to change.
-10. [ ] Run `task test:go` on Windows from start to finish once tasks 2 to 9 are done, and fix anything they hid. The packages that timed out or stopped early may still hide failures: `cli` timed out at task 7, and `test:go` stopped after its first command. `gen:check`, `lint`, `test:web`, and `e2e` already pass on Windows (2026-11-25).
+10. [x] Run `task test:go` on Windows from start to finish once tasks 2 to 9 are done, and fix anything they hid. The packages that timed out or stopped early may still hide failures: `cli` timed out at task 7, and `test:go` stopped after its first command. `gen:check`, `lint`, `test:web`, and `e2e` already pass on Windows (2026-11-25).
+   - Passed straight away (2026-11-28): all three commands ran (`go test -race`, the `-tags devsignin` bootstrap tests, `./scripts/initproject/`) and exited 0 in 8 s, so no red or green.
+   - Refactor: nothing to change.
 11. [ ] Taskfile: `task check` on Windows skips `e2e:terminal` and says why, instead of stopping. Then `task check` passes on Windows from start to finish.
 11b. [ ] `task test:init` on Windows leaves out the new project's terminal journeys (`go test ./test/terminal/`, in `scripts/initproject/acceptance/acceptance_test.go` around line 306) and says why, as task 11 does for `task check`: they run on Unix only, so on Windows Go finds no files to build ("build constraints exclude all Go files"). Linux CI still runs them. Then `task test:init` passes on Windows.
 12. [ ] CI: the `go-windows` job runs the Go unit tests (with `-race`, the `devsignin` tests, and the init tool's tests) and the acceptance tests, as `task test:go` and `task accept` do. Set up a C compiler only if `windows-latest` lacks one. Rename the job's display name. Check the job goes green on the branch.
