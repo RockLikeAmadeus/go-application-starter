@@ -21,7 +21,7 @@ const wipGlob = "docs/wip/*.md"
 var (
 	heading      = regexp.MustCompile(`^## `)
 	planLog      = regexp.MustCompile(`Changes to the plan`)
-	finishedTask = regexp.MustCompile(`^- \[x\]`)
+	finishedTask = regexp.MustCompile(`^(- |[0-9]+[a-z]*\. )\[x\]`)
 	taskDetail   = regexp.MustCompile(`^\s+\S`)
 )
 
@@ -60,7 +60,7 @@ func Run(fsys fs.FS, files []string, w io.Writer) error {
 }
 
 // filter copies r to w, leaving out the "Changes to the plan" section and the
-// finished tasks (a "- [x]" line and the indented lines under it).
+// finished tasks (a "- [x]" or "1. [x]" line and the indented lines under it).
 func filter(r io.Reader, w io.Writer) error {
 	skipSection, skipTask := false, false
 	scanner := bufio.NewScanner(r)

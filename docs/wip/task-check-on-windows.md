@@ -65,7 +65,10 @@
    - Red: `scripts/fillversion` tests (template filled, output folder made, missing template fails) failed against a stub.
    - Green: `build:desktop:windows` runs `go run ./scripts/fillversion <template> {{.INFO}} <version>` in place of `mkdir -p` and `sed`; its tests join `test:go` and CI. Proof: same bytes as `sed` wrote (`cmp` on `info.json` at 1.2.3). The packaging itself (wails3, makensis) was not run here.
    - Refactor: nothing to change.
-9e. [ ] `task wip:next` (`scripts/wipnext`) also hides numbered finished tasks (`1. [x]`, `3b. [x]`) and the indented notes under them, as it hides `- [x]`, with a unit test. Today a numbered WIP file such as this one prints every finished task.
+9e. [x] `task wip:next` (`scripts/wipnext`) also hides numbered finished tasks (`1. [x]`, `3b. [x]`) and the indented notes under them, as it hides `- [x]`, with a unit test. Today a numbered WIP file such as this one prints every finished task.
+   - Red: `TestRunLeavesOutNumberedFinishedTasksAndTheirNotes` failed: `1. [x]`, `3b. [x]` and `12. [x]` tasks and their notes were printed.
+   - Green: `finishedTask` in `scripts/wipnext/main.go` matches `- [x]` and `N. [x]` (with letters). Checked on this file: no ticked task, every open one printed.
+   - Refactor: nothing to change.
 10. [ ] Run `task test:go` on Windows from start to finish once tasks 2 to 9 are done, and fix anything they hid. The packages that timed out or stopped early may still hide failures: `cli` timed out at task 7, and `test:go` stopped after its first command. `gen:check`, `lint`, `test:web`, and `e2e` already pass on Windows (2026-11-25).
 11. [ ] Taskfile: `task check` on Windows skips `e2e:terminal` and says why, instead of stopping. Then `task check` passes on Windows from start to finish.
 11b. [ ] `task test:init` on Windows leaves out the new project's terminal journeys (`go test ./test/terminal/`, in `scripts/initproject/acceptance/acceptance_test.go` around line 306) and says why, as task 11 does for `task check`: they run on Unix only, so on Windows Go finds no files to build ("build constraints exclude all Go files"). Linux CI still runs them. Then `task test:init` passes on Windows.

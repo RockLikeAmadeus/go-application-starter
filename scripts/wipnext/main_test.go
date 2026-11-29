@@ -93,3 +93,31 @@ func TestRunAcceptsWindowsPathSeparators(t *testing.T) {
 		t.Errorf("output %q, want %q", got, want)
 	}
 }
+
+func TestRunLeavesOutNumberedFinishedTasksAndTheirNotes(t *testing.T) {
+	const numbered = `# Feature
+
+## Tasks
+1. [x] Done task
+   - its note
+3b. [x] Done lettered
+   - Red: a note
+9e. [ ] Open task
+   - its note
+12. [x] Done two digits
+13. [ ] Next open
+`
+	const wantNumbered = `== docs/wip/a.md
+# Feature
+
+## Tasks
+9e. [ ] Open task
+   - its note
+13. [ ] Next open
+`
+	fsys := fstest.MapFS{"docs/wip/a.md": {Data: []byte(numbered)}}
+
+	if got := run(t, fsys, []string{"docs/wip/a.md"}); got != wantNumbered {
+		t.Errorf("output:\n%q\nwant:\n%q", got, wantNumbered)
+	}
+}
