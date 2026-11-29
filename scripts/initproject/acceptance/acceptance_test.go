@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -32,6 +33,7 @@ func init() {
 // TestFeatures runs the init tool against throwaway copies of this template.
 // It is slow, so it runs from `task test:init`, not `task test`.
 func TestFeatures(t *testing.T) {
+	logSkip = t.Log
 	o := opts
 	o.TestingT = t
 	suite := godog.TestSuite{
@@ -298,18 +300,47 @@ func (p *project) specHasNoSample() error {
 	return p.noneContain(map[string]string{"SPEC.md": "Manage items"})
 }
 
+// logSkip says why a check was left out. TestFeatures sets it to t.Log.
+var logSkip = func(...any) {}
+
+// projectCheck is one `go` command run in the new project.
+type projectCheck struct {
+	args []string
+	skip string // when set, the check is left out, and this says why
+}
+
+// projectChecks returns the commands that prove the new project builds and
+// passes, for the given operating system. The terminal journeys run on Unix
+// only (they need a pseudo-terminal), so Windows leaves them out.
+func projectChecks(goos string) []projectCheck {
+	unixOnly := ""
+	if goos == "windows" {
+		unixOnly = "Skipping the terminal journeys, which run on Unix only (they need a pseudo-terminal). Linux CI runs them."
+	}
+	checks := []projectCheck{{args: []string{"build", "./..."}}}
+	if unixOnly == "" {
+		checks = append(checks,
+			projectCheck{args: []string{"test", "-count=1", "./internal/...", "./test/terminal/term/..."}},
+			// Run apart: only this package defines the tags flag.
+			projectCheck{args: []string{"test", "-count=1", "./test/terminal/", "--godog.tags=~@wip"}})
+	} else {
+		checks = append(checks,
+			projectCheck{args: []string{"test", "-count=1", "./internal/..."}},
+			projectCheck{args: []string{"test", "-count=1", "./test/terminal/", "--godog.tags=~@wip"}, skip: unixOnly})
+	}
+	// A feature in progress has @wip scenarios whose steps aren't
+	// written yet, so they are left out, as `task accept` leaves them.
+	return append(checks, projectCheck{args: []string{"test", "-count=1", "./test/acceptance/", "--godog.tags=~@wip"}})
+}
+
 func (p *project) buildsAndPasses() error {
-	for _, args := range [][]string{
-		{"build", "./..."},
-		{"test", "-count=1", "./internal/...", "./test/terminal/term/..."},
-		// Run apart: only this package defines the tags flag.
-		{"test", "-count=1", "./test/terminal/", "--godog.tags=~@wip"},
-		// A feature in progress has @wip scenarios whose steps aren't
-		// written yet, so they are left out, as `task accept` leaves them.
-		{"test", "-count=1", "./test/acceptance/", "--godog.tags=~@wip"},
-	} {
-		if out, err := run(p.dir, "go", args...); err != nil {
-			return fmt.Errorf("go %s: %w\n%s", strings.Join(args, " "), err, firstLines(out, 40))
+	for _, c := range projectChecks(runtime.GOOS) {
+		if c.skip != "" {
+			logSkip(c.skip)
+			continue
+		}
+		if out, err := run(p.dir, "go", c.args...); err != nil {
+			return fmt.Errorf("go %s: %w\n%s", strings.Join(c.args, " "), err, firstLines(out, 40))
 		}
 	}
 	return nil
@@ -549,4 +580,27 @@ func firstLines(s string, n int) string {
 		lines = lines[:n]
 	}
 	return strings.Join(lines, "\n")
+}
+
+func TestProjectChecksLeaveOutTerminalJourneysOffUnix(t *testing.T) {
+	for goos, wantRuns := range map[string]bool{"linux": true, "darwin": true, "windows": false} {
+		runsJourneys, skipReason := false, ""
+		for _, c := range projectChecks(goos) {
+			for _, arg := range c.args {
+				if strings.HasPrefix(arg, "./test/terminal") {
+					if c.skip == "" {
+						runsJourneys = true
+					} else {
+						skipReason = c.skip
+					}
+				}
+			}
+		}
+		if runsJourneys != wantRuns {
+			t.Errorf("projectChecks(%q) runs the terminal journeys = %v, want %v", goos, runsJourneys, wantRuns)
+		}
+		if !wantRuns && !strings.Contains(skipReason, "Unix only") {
+			t.Errorf("projectChecks(%q) skip reason = %q, want it to say the journeys run on Unix only", goos, skipReason)
+		}
+	}
 }
