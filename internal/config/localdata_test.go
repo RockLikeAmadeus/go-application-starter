@@ -83,6 +83,21 @@ func TestLocalConfigFileIsConfigTomlInTheAppsSettingsFolder(t *testing.T) {
 	}
 }
 
+func TestADefaultSettingsFolderThatIsAFileMeansThereIsNoSettingsFile(t *testing.T) {
+	settings := t.TempDir()
+	if err := os.WriteFile(filepath.Join(settings, "starter"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := config.LocalConfigFile(config.Env{Getenv: envOf(nil), UserConfigDir: configDirAt(settings)})
+	if err != nil {
+		t.Fatalf("LocalConfigFile: %v", err)
+	}
+	if got != "" {
+		t.Errorf("LocalConfigFile = %q, want none", got)
+	}
+}
+
 func TestStarterConfigFileNamesAnotherSettingsFile(t *testing.T) {
 	env := config.Env{
 		Getenv:        envOf(map[string]string{"STARTER_CONFIG_FILE": "/srv/starter/settings.toml"}),

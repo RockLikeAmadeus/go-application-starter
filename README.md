@@ -36,6 +36,7 @@ flowchart TD
 | pnpm | 10 | `npm i -g pnpm@10` |
 | Task | 3 | `go install github.com/go-task/task/v3/cmd/task@latest` |
 | golangci-lint | 2 | https://golangci-lint.run/welcome/install/ |
+| 64-bit C compiler | | `task test` runs the Go tests with the race detector (`go test -race`), which finds two goroutines touching the same memory without a lock. The race detector is built with cgo, Go's bridge to C, so it needs a C compiler. Linux (Ubuntu/Debian): `sudo apt install build-essential`. macOS: `xcode-select --install`. Windows: install [MSYS2](https://www.msys2.org), run `pacman -S mingw-w64-x86_64-gcc` in its terminal, and then run `go env -w CC=C:\msys64\mingw64\bin\gcc.exe` in PowerShell, so that Go uses this compiler even if an older `gcc` comes first on your `PATH`. Check it with `go test -race ./internal/core/domain/` |
 | lefthook (optional) | 2 | `go install github.com/evilmartians/lefthook/v2@v2.2.2` |
 | Docker (optional) | | for `task docker:*` and `task db:up`, usable without `sudo` (on Linux, `sudo usermod -aG docker $USER`, then log in again). Without a test database, Postgres tests skip |
 | GitHub CLI (optional) | 2 | only for the Claude Code workflow, which opens a feature's pull request with `gh pr create`. https://cli.github.com, then `gh auth login` |
@@ -67,7 +68,7 @@ task test                        # unit tests (Go + web)
 task accept                      # Godog acceptance tests
 task bench                       # Go benchmarks, only when you run them
 task e2e                         # browser tests against the real server binary
-task e2e:terminal                # terminal journeys: the built CLI and TUI in a terminal (Unix only)
+task e2e:terminal                # terminal journeys: the built CLI and TUI in a terminal (Unix only; skipped on Windows)
 task gen                         # regenerate code after editing api/openapi.yaml
 task build                       # ./bin/server (with UI embedded) and ./bin/starter
 task build:desktop               # ./bin/starter-desktop (needs the desktop build deps)
@@ -110,7 +111,7 @@ GitHub Actions, in `.github/workflows/`. [docs/ci-cd.md](docs/ci-cd.md) explains
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | PRs, `main`, `v*` tags | Go lint/unit/acceptance/terminal journeys, web lint/typecheck/unit, codegen drift, playwright-bdd e2e. Then builds the Docker image and, on push, publishes it to GHCR (`ghcr.io/<owner>/<repo>:sha-<sha>`) |
+| `ci.yml` | PRs, `main`, `v*` tags | Go lint/unit/acceptance/terminal journeys on Linux, Go unit/acceptance on Windows, web lint/typecheck/unit, codegen drift, playwright-bdd e2e. Then builds the Docker image and, on push, publishes it to GHCR (`ghcr.io/<owner>/<repo>:sha-<sha>`) |
 | `deploy.yml` | CI success on `main` → **staging**; on `v*` tag → **production**. Only once `DEPLOY_ENABLED` is `true` (see below) | `flyctl deploy --image …`, then a `/readyz` smoke test |
 | `release.yml` | `v*` tag; **Run workflow** | On a tag, creates the GitHub Release: GoReleaser's CLI/TUI binaries for Linux, macOS and Windows, and the desktop app's Linux and Windows installers. By hand, builds only the installers, as artifacts (see [docs/ci-cd.md](docs/ci-cd.md#making-a-release)) |
 

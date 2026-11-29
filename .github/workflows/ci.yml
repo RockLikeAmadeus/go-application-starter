@@ -46,7 +46,7 @@ jobs:
         with:
           version: v2.15
       - name: Unit tests
-        run: go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./test/terminal/term/...
+        run: go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./scripts/wipnext/ ./scripts/fillversion/ ./test/terminal/term/...
       # template:start
       - name: Init tool unit tests
         run: go test -race ./scripts/initproject/
@@ -56,10 +56,13 @@ jobs:
       - name: Terminal journeys (Godog)
         run: go test ./test/terminal/ -count=1 --godog.format=pretty
 
-  # The packages whose code differs on Windows, tested there. Nothing else
-  # in CI can run Windows code.
+  # What `task test:go` and `task accept` run, on Windows, the only place in
+  # CI that runs Windows code. The runner image has MinGW gcc on the PATH,
+  # which -race needs (cgo). The Postgres tests skip: Windows runners can't
+  # start service containers, and the Go job runs them. Lint, the web tests,
+  # the browser tests, and the terminal journeys stay on Linux.
   go-windows:
-    name: Go on Windows (jsonfile unit)
+    name: Go on Windows (unit, acceptance)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,7 +70,15 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Unit tests
-        run: go test ./internal/adapters/storage/jsonfile/
+        run: go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./scripts/wipnext/ ./scripts/fillversion/ ./test/terminal/term/...
+      - name: Dev sign-in unit tests
+        run: go test -race -tags devsignin ./internal/bootstrap/
+      # template:start
+      - name: Init tool unit tests
+        run: go test -race ./scripts/initproject/
+      # template:end
+      - name: Acceptance tests (Godog)
+        run: go test ./test/acceptance/ -count=1 --godog.format=pretty
 
   web:
     name: Web (lint, typecheck, unit)

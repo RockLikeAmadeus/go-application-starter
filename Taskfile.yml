@@ -147,8 +147,7 @@ tasks:
       # which @VERSION@ becomes the package version.
       INFO: "{{.BIN}}/windows/info.json"
     cmds:
-      - mkdir -p {{.BIN}}/windows
-      - sed 's/@VERSION@/{{.PACKAGE_VERSION}}/g' build/desktop/windows/info.json > {{.INFO}}
+      - go run ./scripts/fillversion build/desktop/windows/info.json {{.INFO}} {{.PACKAGE_VERSION}}
       - "{{.WAILS}} generate syso -arch amd64 -icon build/desktop/windows/icon.ico -manifest build/desktop/windows/app.manifest -info {{.INFO}} -out {{.SYSO}}"
       - defer: rm -f {{.SYSO}}
       # Only go build targets Windows, so go tool wails3 above runs here.
@@ -296,6 +295,13 @@ tasks:
       - golangci-lint fmt ./...
       - pnpm --dir web format
 
+  fmt:check:
+    desc: "Check that Go files are formatted (all of them, or those given after --; the pre-commit hook calls it)"
+    cmds:
+      # Task runs this in its own shell on every OS, which lefthook's shell may not.
+      - cmd: 'test -z "$(gofmt -l {{.CLI_ARGS | default "."}})" || { echo "run: task fmt"; exit 1; }'
+        silent: true
+
   # ---------------------------------------------------------------- tests
   test:
     desc: Unit tests (Go + web) — the TDD inner loop
@@ -305,7 +311,7 @@ tasks:
 
   test:go:
     cmds:
-      - go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./test/terminal/term/... {{.CLI_ARGS}}
+      - go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./scripts/wipnext/ ./scripts/fillversion/ ./test/terminal/term/... {{.CLI_ARGS}}
       # The dev sign-in's tests, built only with its tag.
       - go test -race -tags devsignin ./internal/bootstrap/ {{.CLI_ARGS}}
       # template:start
@@ -330,19 +336,7 @@ tasks:
     desc: "What a cycle needs from docs/wip/: the links, decisions and open tasks, without the finished tasks or the plan-change log (task wip:next -- docs/wip/<slug>.md for one feature)"
     silent: true
     cmds:
-      - |
-        files="{{.CLI_ARGS}}"
-        for file in ${files:-docs/wip/*.md}; do
-          [ -f "$file" ] || { echo "No feature in progress."; continue; }
-          echo "== $file"
-          awk '
-            /^## / { skip_section = /Changes to the plan/; skip_task = 0 }
-            skip_section { next }
-            /^- \[x\]/ { skip_task = 1; next }
-            skip_task && /^[[:space:]]+[^[:space:]]/ { next }
-            { skip_task = 0; print }
-          ' "$file"
-        done
+      - go run ./scripts/wipnext {{.CLI_ARGS}}
 
   # template:start
   test:init:
@@ -370,7 +364,10 @@ tasks:
   e2e:terminal:
     desc: "Terminal journeys (Godog): the built starter and server programs, run in a terminal (Unix only; e.g. task e2e:terminal -- --godog.tags=@wip)"
     cmds:
-      - go test ./test/terminal/ -count=1 {{.CLI_ARGS}}
+      - cmd: echo "Skipping the terminal journeys, which run on Unix only (they need a pseudo-terminal). Linux CI runs them."
+        platforms: [windows]
+      - cmd: go test ./test/terminal/ -count=1 {{.CLI_ARGS}}
+        platforms: [linux, darwin]
 
   check:
     desc: Everything CI runs, in order

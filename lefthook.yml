@@ -4,7 +4,7 @@ pre-commit:
   commands:
     go-fmt:
       glob: "*.go"
-      run: 'gofmt -l {staged_files} | (! grep .) || (echo "run: task fmt" && exit 1)'
+      run: task fmt:check -- {staged_files}
     web-format:
       root: web/
       glob: "*.{ts,tsx,js,json,css,md}"

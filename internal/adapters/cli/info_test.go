@@ -248,12 +248,12 @@ func TestInfoNamesTheSettingsFile(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "work.toml")
 	writeSettings(t, file, `storage = "memory"`)
 
-	// A settings folder the default settings file can't be created in.
-	readOnly := t.TempDir()
-	if err := os.Chmod(readOnly, 0o500); err != nil {
+	// A settings folder the default settings file can't be created in: a file
+	// sits where the app's own folder (starter) should be, which no OS allows.
+	blocked := t.TempDir()
+	if err := os.WriteFile(filepath.Join(blocked, "starter"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Chmod(readOnly, 0o700) })
 
 	tests := []struct {
 		name     string
@@ -262,7 +262,7 @@ func TestInfoNamesTheSettingsFile(t *testing.T) {
 		want     string
 	}{
 		{"named with --config", t.TempDir(), []string{"--config", file}, "Settings file: " + file + "\n"},
-		{"none, when the default one can't be created", readOnly, nil, "Settings file: none\n"},
+		{"none, when the default one can't be created", blocked, nil, "Settings file: none\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
