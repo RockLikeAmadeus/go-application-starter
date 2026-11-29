@@ -47,7 +47,7 @@ So, for each thing you do:
 
 | Job | Runner | What it runs |
 |---|---|---|
-| Go (lint, unit, acceptance) | Linux | golangci-lint, the Go unit tests with the race detector, the init tool's tests, the Godog acceptance tests, and the terminal journeys. A Postgres service container gives the Postgres tests a database, so none of them skip. |
+| Go (lint, unit, acceptance) | Linux | golangci-lint, the Go unit tests with the race detector, the dev sign-in's tests, the init tool's tests, the Godog acceptance tests, and the terminal journeys. A Postgres service container gives the Postgres tests a database, so none of them skip. |
 | Go on Windows (unit, acceptance) | Windows | The Go unit tests with the race detector, the dev sign-in's tests, the init tool's tests, and the Godog acceptance tests. |
 | Web (lint, typecheck, unit) | Linux | ESLint, the TypeScript type check, Prettier's format check, and the Vitest unit tests. |
 | Generated code is up to date | Linux | Regenerates the API code from `api/openapi.yaml`, and fails if the result differs from the committed code. |
