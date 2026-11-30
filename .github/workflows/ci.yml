@@ -47,6 +47,8 @@ jobs:
           version: v2.15
       - name: Unit tests
         run: go test -race ./cmd/... ./internal/... ./scripts/internal/... ./scripts/rename/ ./scripts/wipnext/ ./scripts/fillversion/ ./test/terminal/term/...
+      - name: Dev sign-in unit tests
+        run: go test -race -tags devsignin ./internal/bootstrap/
       # template:start
       - name: Init tool unit tests
         run: go test -race ./scripts/initproject/
