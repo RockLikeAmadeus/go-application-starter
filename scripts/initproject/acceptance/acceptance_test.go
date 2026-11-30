@@ -340,7 +340,7 @@ func (p *project) buildsAndPasses() error {
 			continue
 		}
 		if out, err := run(p.dir, "go", c.args...); err != nil {
-			return fmt.Errorf("go %s: %w\n%s", strings.Join(c.args, " "), err, firstLines(out, 40))
+			return fmt.Errorf("go %s: %w\n%s", strings.Join(c.args, " "), err, failureReport(out))
 		}
 	}
 	return nil
@@ -574,6 +574,25 @@ func run(dir, name string, args ...string) (string, error) {
 	return out.String(), err
 }
 
+// failureReport returns go test's output without the lines for packages that
+// passed or have no tests. Over ./internal/... those lines can outnumber the
+// failure's own, and a report cut to its first lines once lost the cause.
+func failureReport(out string) string {
+	var kept []string
+	for line := range strings.SplitSeq(out, "\n") {
+		if !isUneventfulPackageLine(line) {
+			kept = append(kept, line)
+		}
+	}
+	return strings.Join(kept, "\n")
+}
+
+// isUneventfulPackageLine reports whether line is go test's summary of a
+// package that passed ("ok  \t…") or has no tests ("?   \t… [no test files]").
+func isUneventfulPackageLine(line string) bool {
+	return strings.HasPrefix(line, "ok  \t") || strings.HasSuffix(line, "[no test files]")
+}
+
 func firstLines(s string, n int) string {
 	lines := strings.SplitN(s, "\n", n+1)
 	if len(lines) > n {
@@ -601,6 +620,36 @@ func TestProjectChecksLeaveOutTerminalJourneysOffUnix(t *testing.T) {
 		}
 		if !wantRuns && !strings.Contains(skipReason, "Unix only") {
 			t.Errorf("projectChecks(%q) skip reason = %q, want it to say the journeys run on Unix only", goos, skipReason)
+		}
+	}
+}
+
+func TestFailureReportKeepsTheFailingTestsLinesRatherThanThePassingPackages(t *testing.T) {
+	var out strings.Builder
+	for i := range 40 {
+		fmt.Fprintf(&out, "ok  \texample.com/app/internal/pkg%d\t0.123s\n", i)
+	}
+	out.WriteString("?   \texample.com/app/internal/docs\t[no test files]\n")
+	out.WriteString("--- FAIL: TestSessionExpires (0.00s)\n")
+	out.WriteString("    session_test.go:12: expired = false, want true\n")
+	out.WriteString("FAIL\n")
+	out.WriteString("FAIL\texample.com/app/internal/core/app\t0.456s\n")
+	out.WriteString("ok  \texample.com/app/internal/zlast\t0.789s\n")
+
+	report := failureReport(out.String())
+
+	for _, want := range []string{
+		"--- FAIL: TestSessionExpires",
+		"session_test.go:12: expired = false, want true",
+		"FAIL\texample.com/app/internal/core/app",
+	} {
+		if !strings.Contains(report, want) {
+			t.Errorf("failureReport(…) leaves out %q; got:\n%s", want, report)
+		}
+	}
+	for _, unwanted := range []string{"ok  \t", "[no test files]"} {
+		if strings.Contains(report, unwanted) {
+			t.Errorf("failureReport(…) keeps %q; got:\n%s", unwanted, report)
 		}
 	}
 }
