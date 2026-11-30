@@ -16,7 +16,7 @@ _One paragraph: who the users are, what problem this solves, and what success lo
 | _e.g. Single user on one computer_ | Desktop app (`starter-desktop`) | Local, with its data on the computer (§4.6). Hosted, in remote mode (§4.20) | The web app in its own window |
 | _e.g. Single user on an Android phone_ | Mobile app (Android) | Local, with its data on the phone (§4.7). Hosted, in remote mode (§4.20) | The web app as a phone app |
 
-Each copy of a front-end uses one edition, never both. Nothing is synced or moved between local and hosted data. The planned parts are being built step by step: see [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md) and [ADR 5](docs/adr/0005-hosted-and-local-editions.md).
+Each copy of a front-end uses one edition, never both. Nothing is synced or moved between local and hosted data. Both were built step by step, in a plan finished on 2026-11-30; its decisions are in [ADR 5](docs/adr/0005-hosted-and-local-editions.md).
 
 ## 3. Glossary (ubiquitous language)
 
@@ -328,7 +328,7 @@ Users who live in a terminal can do their work with the command line, one comman
 
 ### 4.14 Keep data in SQLite
 
-Data can be kept in a SQLite database instead of as plain text, so that several programs can use it at the same time: the desktop app and the command line on one computer, or several copies of a server on one disk. Plain text stays the default. This is step 6 of [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md); the hosted edition's database, Postgres, is §4.17.
+Data can be kept in a SQLite database instead of as plain text, so that several programs can use it at the same time: the desktop app and the command line on one computer, or several copies of a server on one disk. Plain text stays the default. This is step 6 of the editions plan ([ADR 5](docs/adr/0005-hosted-and-local-editions.md)); the hosted edition's database, Postgres, is §4.17.
 
 **Rules**
 - The storage setting (§4.12) chooses how data is kept: `jsonfile` (plain text, the default), `sqlite`, or `memory`. The server, the command line, the terminal app, and the desktop app all honour it. The mobile app keeps plain text for now.
@@ -360,7 +360,7 @@ Data can be kept in a SQLite database instead of as plain text, so that several 
 
 ### 4.15 Change a workspace's plan
 
-An admin can move a workspace to another plan, for example when its owner starts or stops paying. This is the product's only billing step: anything that takes payments (a payment provider's notifications, or an admin by hand) does it by moving the workspace to the plan that was paid for (ADR 5). How to connect a payment provider is in [`docs/billing.md`](docs/billing.md). This is step 4 of [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md).
+An admin can move a workspace to another plan, for example when its owner starts or stops paying. This is the product's only billing step: anything that takes payments (a payment provider's notifications, or an admin by hand) does it by moving the workspace to the plan that was paid for (ADR 5). How to connect a payment provider is in [`docs/billing.md`](docs/billing.md). This is step 4 of the editions plan ([ADR 5](docs/adr/0005-hosted-and-local-editions.md)).
 
 **Rules**
 - Only an admin can change a workspace's plan, with `starter admin set-plan WORKSPACE PLAN`, run beside the hosted edition's data. Users can't change their own plan, and nothing in the web app or the API changes it. (An admin API waits for roles, which come with teams.)
@@ -403,7 +403,7 @@ A user can keep plain-text data in a folder that a file-sync service (Dropbox, i
 
 ### 4.17 Keep data in Postgres
 
-A server can keep its data in a Postgres database, so that several copies of it, on different machines, can share the data. This is the hosted edition's storage, step 7 of [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md). Sign-in comes in step 8. Until then, a server on Postgres is a self-hosted local edition with one workspace, as on any other storage.
+A server can keep its data in a Postgres database, so that several copies of it, on different machines, can share the data. This is the hosted edition's storage, step 7 of the editions plan ([ADR 5](docs/adr/0005-hosted-and-local-editions.md)). Sign-in comes in step 8. Until then, a server on Postgres is a self-hosted local edition with one workspace, as on any other storage.
 
 **Rules**
 - The storage setting (§4.12) can be `postgres`. A new setting, `database_url`, says which database to use. Postgres without a `database_url` is refused when the program starts.
@@ -426,7 +426,7 @@ A server can keep its data in a Postgres database, so that several copies of it,
 
 ### 4.18 Sign in to the hosted edition
 
-In the hosted edition, each person signs in to their own **account**, and works in that account's personal workspace (§4.8), on that workspace's plan (§4.9). This is step 8 of [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md). People sign in through a **sign-in provider**, through OpenID Connect (OIDC). Developers and tests use the **dev sign-in** in its place, behind the same seam. Any provider that speaks OIDC works, such as Auth0, Clerk, Keycloak, Zitadel, or Google. Accounts with an email address and a password come from the provider, not from the product (ADR 5).
+In the hosted edition, each person signs in to their own **account**, and works in that account's personal workspace (§4.8), on that workspace's plan (§4.9). This is step 8 of the editions plan ([ADR 5](docs/adr/0005-hosted-and-local-editions.md)). People sign in through a **sign-in provider**, through OpenID Connect (OIDC). Developers and tests use the **dev sign-in** in its place, behind the same seam. Any provider that speaks OIDC works, such as Auth0, Clerk, Keycloak, Zitadel, or Google. Accounts with an email address and a password come from the provider, not from the product (ADR 5).
 
 **Rules**
 - Sign-in is a server setting, and it is off by default. With it off, the server is a self-hosted local edition with one workspace, as it is today. The desktop and mobile apps on their own, and the command line and the terminal app on their own, are always the local edition; set to a server, they work on it (§4.19, §4.20).
@@ -464,7 +464,7 @@ In the hosted edition, each person signs in to their own **account**, and works 
 
 ### 4.19 Sign in from the command line
 
-Someone with an account on a hosted server can sign in from the command line, so that the command line and the terminal app work on their own workspace there, on its plan. This is step 9 of [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md). The desktop and mobile apps sign in the same way in remote mode (§4.20).
+Someone with an account on a hosted server can sign in from the command line, so that the command line and the terminal app work on their own workspace there, on its plan. This is step 9 of the editions plan ([ADR 5](docs/adr/0005-hosted-and-local-editions.md)). The desktop and mobile apps sign in the same way in remote mode (§4.20).
 
 **Rules**
 - `starter login` signs in to the server the command line is set to use (`--server`, `STARTER_SERVER_URL`, or `server_url`, §4.12). Without a server it's refused, as local data needs no sign-in. A server with sign-in off is refused too, saying that it doesn't sign people in.
@@ -499,7 +499,7 @@ Someone with an account on a hosted server can sign in from the command line, so
 
 ### 4.20 Use the desktop and mobile apps on a hosted server
 
-Someone with an account on a hosted server can use the desktop app or the mobile app on that account, in **remote mode**, so the apps work on the same workspace as the web app and the command line. This is step 10 of [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md).
+Someone with an account on a hosted server can use the desktop app or the mobile app on that account, in **remote mode**, so the apps work on the same workspace as the web app and the command line. This is step 10 of the editions plan ([ADR 5](docs/adr/0005-hosted-and-local-editions.md)).
 
 **Rules**
 - An app is in remote mode when it is set to a server, and works on local data otherwise (§4.6, §4.7). In remote mode it keeps no local data, and opens no data folder.
@@ -537,4 +537,4 @@ Someone with an account on a hosted server can use the desktop app or the mobile
 
 ## 6. Out of scope (for now)
 
-- Roles, such as an admin who changes plans from the web app. They wait for teams (a follow-up of [`docs/plans/editions-and-accounts.md`](docs/plans/editions-and-accounts.md)). Until then, an admin uses the command line (§4.15).
+- Roles, such as an admin who changes plans from the web app. They wait for teams (a follow-up of the editions plan ([ADR 5](docs/adr/0005-hosted-and-local-editions.md))). Until then, an admin uses the command line (§4.15).

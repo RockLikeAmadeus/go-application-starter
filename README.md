@@ -4,7 +4,7 @@ A template for multi-front-end applications: a **hexagonal Go core** driven by a
 
 The app comes in two editions, from the same core ([ADR 5](docs/adr/0005-hosted-and-local-editions.md)):
 - **Local** (works today): one user, no sign-in, data on their own device or on a server they host for themselves.
-- **Hosted** (in progress, see [the plan](docs/plans/editions-and-accounts.md)): many users signing in to their own workspaces, with features and limits set by paid plans. The server signs people in through a sign-in provider, such as Auth0, Clerk, or Keycloak, over OpenID Connect (OIDC). For development and tests, a stand-in called the dev sign-in signs in whoever types a name. [docs/sign-in.md](docs/sign-in.md) explains sign-in, and how to connect a provider.
+- **Hosted** (works today): many users signing in to their own workspaces, with features and limits set by paid plans. The server signs people in through a sign-in provider, such as Auth0, Clerk, or Keycloak, over OpenID Connect (OIDC). For development and tests, a stand-in called the dev sign-in signs in whoever types a name. [docs/sign-in.md](docs/sign-in.md) explains sign-in, and how to connect a provider.
 
 <!-- sample:start -->
 It ships as a working *walking skeleton*: one tiny `Item` domain wired end to end through every layer, tested at every level, and deployable from CI.

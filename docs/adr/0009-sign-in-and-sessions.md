@@ -1,6 +1,6 @@
 # 9. Sign-in and sessions: a session cookie, sessions in storage
 
-- Status: accepted. The dev sign-in (step 8a of [`docs/plans/editions-and-accounts.md`](../plans/editions-and-accounts.md)), the OIDC adapter (step 8b), signing in from the command line and the terminal app (step 9), and signing in from the desktop and mobile apps in remote mode (step 10) are built. [`docs/sign-in.md`](../sign-in.md) explains them.
+- Status: accepted. The dev sign-in (step 8a of the editions plan, [ADR 5](0005-hosted-and-local-editions.md)), the OIDC adapter (step 8b), signing in from the command line and the terminal app (step 9), and signing in from the desktop and mobile apps in remote mode (step 10) are built. [`docs/sign-in.md`](../sign-in.md) explains them.
 - Date: 2026-11-11, updated 2026-11-12 for the OIDC adapter, 2026-11-13 for the command line, and 2026-11-14 for the desktop and mobile apps
 
 ## Context
