@@ -109,6 +109,7 @@ test/packaging                   package check: builds the Linux packages and th
 ### Rules (enforced by depguard in `.golangci.yml`)
 
 - `core/platform/domain` imports only the stdlib, and `core/product/domain` only the stdlib and `core/platform/domain`. `core/platform/app` and `core/product/app` import the `domain` and `ports` packages, never adapters, `bootstrap`, `config`, `net/http`, `os`, or `database/sql`.
+- The core is split by kind, then by layer (ADR 10): `platform` (accounts, sessions, workspaces, plans, billing, the domain errors) and `product` (what the product exists to do; today the sample's Item). `product` may import `platform`; `platform` never imports `product` (depguard). Anything both use goes in `platform`. A file using both halves keeps the product's plain package names and imports the platform's as `platformdomain`, `platformports`, `platformapp` (`importas`).
 - Business rules live in `domain`. Use cases in `app` only orchestrate.
 - UIs call the core **only** through driving ports (the `…Service` interfaces in `ports`). Never put business logic in handlers, Cobra commands, Bubble Tea models, or React components.
 - A new storage backend implements the `…Repository` ports, runs each one's `storagetest` contract suite, and is wired (with its readiness check) in `internal/bootstrap` (`.claude/rules/storage.md`).

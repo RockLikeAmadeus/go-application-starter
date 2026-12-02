@@ -39,19 +39,23 @@ For tests, `internal/testsupport` has two fakes: `testsupport.FixedWorkspace("ws
 
 ## Adding a workspace-scoped entity
 
-The template's sample entity, `Item`, follows every step below, so while the sample is still in your project, read its files alongside this guide (`internal/core/product/domain/item.go`, `internal/core/product/app/item_service.go`, the storage adapters' `item_repository.go`). The steps use a made-up `Widget`.
+The template's sample entity, `Item`, follows every step below, so while the sample is still in your project, read its files alongside this guide (`internal/core/product/domain/item.go`, `internal/core/product/ports/item.go`, `internal/core/product/app/item_service.go`, the storage adapters' `item_repository.go`). The steps use a made-up `Widget`.
+
+A product's entity goes in the core's `product` half, and builds on the `platform` half, which holds the workspaces and the other machinery every product needs ([ADR 10](adr/0010-platform-and-product.md)). Both halves have packages named `domain`, `ports`, and `app`. When a file uses both, it keeps the product's plain names and imports the platform's as `platformdomain`, `platformports`, and `platformapp`. The linter checks those names, so every file reads the same way.
 
 ### 1. Domain: the entity carries its workspace
+
+The entity goes in `internal/core/product/domain/widget.go`. Its workspace is a `platformdomain.WorkspaceID`, from the platform's domain package.
 
 ```go
 type Widget struct {
 	ID          string
-	WorkspaceID WorkspaceID
+	WorkspaceID platformdomain.WorkspaceID
 	Name        string
 	// …
 }
 
-func NewWidget(workspace WorkspaceID, id, name string, now time.Time) (Widget, error) {
+func NewWidget(workspace platformdomain.WorkspaceID, id, name string, now time.Time) (Widget, error) {
 	// validate, then:
 	return Widget{ID: id, WorkspaceID: workspace, Name: name /* … */}, nil
 }
@@ -59,14 +63,16 @@ func NewWidget(workspace WorkspaceID, id, name string, now time.Time) (Widget, e
 
 The workspace is set once, at creation, and never changes. Nothing outside the use case's create path should set it.
 
-### 2. Port: embed `ports.WorkspaceRepository`
+### 2. Port: embed `platformports.WorkspaceRepository`
+
+The port goes in `internal/core/product/ports/widget.go`, and embeds the platform's `WorkspaceRepository`.
 
 ```go
 // WidgetRepository is the driven port for persisting Widgets.
 type WidgetRepository interface {
-	ports.WorkspaceRepository[domain.Widget]
+	platformports.WorkspaceRepository[domain.Widget]
 	// Add anything else the entity needs, and give every query a workspace:
-	// FindByName(ctx context.Context, workspace domain.WorkspaceID, name string) (domain.Widget, error)
+	// FindByName(ctx context.Context, workspace platformdomain.WorkspaceID, name string) (domain.Widget, error)
 }
 ```
 
@@ -74,12 +80,14 @@ type WidgetRepository interface {
 
 ### 3. Use cases: resolve first, then pass it on
 
+The use cases go in `internal/core/product/app/widget_service.go`. The workspace resolver, the clock, and the ID generator are the platform's ports.
+
 ```go
 type WidgetService struct {
 	repo       ports.WidgetRepository
-	workspaces ports.WorkspaceResolver
-	clock      ports.Clock
-	ids        ports.IDGenerator
+	workspaces platformports.WorkspaceResolver
+	clock      platformports.Clock
+	ids        platformports.IDGenerator
 }
 
 func (s *WidgetService) CreateWidget(ctx context.Context, name string) (domain.Widget, error) {
@@ -115,11 +123,11 @@ Then run the isolation suite from the adapter's contract tests:
 
 ```go
 storagetest.RunWorkspaceIsolation(t,
-	func(t *testing.T) ports.WorkspaceRepository[domain.Widget] { return newRepo(t) },
+	func(t *testing.T) platformports.WorkspaceRepository[domain.Widget] { return newRepo(t) },
 	storagetest.RecordKind[domain.Widget]{
-		New:       func(recordWorkspace domain.WorkspaceID, id string) domain.Widget { return domain.Widget{ID: id, WorkspaceID: recordWorkspace, Name: "W"} },
+		New:       func(recordWorkspace platformdomain.WorkspaceID, id string) domain.Widget { return domain.Widget{ID: id, WorkspaceID: recordWorkspace, Name: "W"} },
 		ID:        func(w domain.Widget) string { return w.ID },
-		Workspace: func(w domain.Widget) domain.WorkspaceID { return w.WorkspaceID },
+		Workspace: func(w domain.Widget) platformdomain.WorkspaceID { return w.WorkspaceID },
 	})
 ```
 
@@ -139,7 +147,7 @@ It checks that a record keeps its workspace, that `FindAll` lists only the given
 ### Checklist
 
 - [ ] The entity has a `WorkspaceID`, set only by its constructor.
-- [ ] Its repository port embeds `ports.WorkspaceRepository[T]`, and every extra query takes the workspace.
+- [ ] Its repository port embeds `platformports.WorkspaceRepository[T]`, and every extra query takes the workspace.
 - [ ] Every use case resolves the workspace first, and passes it to every repository call.
 - [ ] Every storage adapter filters every read and checks the workspace on every delete and lookup.
 - [ ] Every adapter's contract tests call `storagetest.RunWorkspaceIsolation`, plus an isolation case for each extra query.

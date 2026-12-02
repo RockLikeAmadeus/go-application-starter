@@ -1,6 +1,6 @@
 # 1. Hexagonal architecture with a Go core
 
-- Status: accepted
+- Status: accepted. The core's layout below is refined by [ADR 10](0010-platform-and-product.md), which splits each layer into `platform` and `product`.
 - Date: 2026-10-29
 
 ## Context
