@@ -8,8 +8,8 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi"
 	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // exportingItems is a ports.ItemService that exports csv and finds no item

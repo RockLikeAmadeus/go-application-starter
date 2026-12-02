@@ -7,8 +7,9 @@ import (
 	"time"
 
 	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // Factory returns a fresh, empty repository for each subtest.
@@ -39,7 +40,7 @@ func RunItemRepositoryContract(t *testing.T, newRepo Factory) {
 
 	t.Run("workspace isolation", func(t *testing.T) {
 		RunWorkspaceIsolation(t,
-			func(t *testing.T) ports.WorkspaceRepository[domain.Item] { return newRepo(t) },
+			func(t *testing.T) platformports.WorkspaceRepository[domain.Item] { return newRepo(t) },
 			RecordKind[domain.Item]{
 				New: func(recordWorkspace platformdomain.WorkspaceID, id string) domain.Item {
 					return itemIn(recordWorkspace, id, "Item "+id, 0)

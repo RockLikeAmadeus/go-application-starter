@@ -31,6 +31,7 @@ var SampleFiles = []string{
 	// Core
 	"internal/core/product/domain/item.go",
 	"internal/core/product/domain/item_test.go",
+	"internal/core/product/ports/item.go",
 	"internal/core/app/item_service.go",
 	"internal/core/app/item_service_test.go",
 

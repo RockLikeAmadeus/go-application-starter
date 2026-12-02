@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 )
 
 // SignInCodeRepository stores sign-in codes by their hash.

@@ -81,7 +81,8 @@ build/desktop/{linux,windows}    the desktop app's packaging (.deb/.rpm/AppImage
 cmd/mobile                       Wails v3 Android app around mobile.Open, plus the Bridge service (build tag `android`)
 internal/core/platform/domain    the platform's entities and value rules (accounts, sessions, workspaces, plans), and the domain errors (stdlib only)
 internal/core/product/domain     the product's entities and value rules (the sample's Item); may import platform/domain, as platformdomain
-internal/core/ports              interfaces: driving (…Service) + driven (…Repository, Clock, IDGenerator)
+internal/core/platform/ports     the platform's interfaces: driving (…Service) + driven (…Repository, Clock, IDGenerator), and WorkspaceRepository, which product repositories embed
+internal/core/product/ports      the product's interfaces (the sample's ItemService, ItemRepository); may import platform/ports, as platformports
 internal/core/app                use cases implementing driving ports (orchestration only)
 internal/adapters/httpapi        REST server (generated strict interface from OpenAPI), SPA serving, and sign-in under `/auth/` (session cookie or bearer token, OIDC routes over its `SignInProvider` interface, dev sign-in in `devsignin` builds, `/auth/native` for the command line)
 internal/adapters/httpclient     driving ports over HTTP, used by CLI/TUI in --server mode and by the desktop and mobile apps in remote mode; sends a bearer token from a token source

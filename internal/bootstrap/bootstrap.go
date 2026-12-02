@@ -28,7 +28,8 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/config"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // LocalPlan names the plan the local edition is on, from the plans file. A
@@ -45,10 +46,10 @@ type App struct {
 	// sample:start
 	Items ports.ItemService
 	// sample:end
-	Entitlements ports.EntitlementsService
+	Entitlements platformports.EntitlementsService
 	// SignIn signs people in to the hosted edition. It's nil with sign-in
 	// off, as the local edition has no accounts.
-	SignIn ports.SignInService
+	SignIn platformports.SignInService
 	// IsDevSignInOn says whether the server serves the dev sign-in under
 	// /auth/dev: sign_in is "dev", which only a devsignin build accepts.
 	IsDevSignInOn bool
@@ -65,7 +66,7 @@ type App struct {
 	ready    func(context.Context) error
 	// billing changes the stored plans, for NewBilling. It's nil with sign-in
 	// off, as the local edition's plan is fixed.
-	billing ports.BillingService
+	billing platformports.BillingService
 }
 
 // Close releases resources such as storage locks.
@@ -116,10 +117,10 @@ func NewEmbedded(cfg config.Config) (*App, error) {
 	// sample:start
 	var itemRepo ports.ItemRepository
 	// sample:end
-	var accountRepo ports.AccountRepository
-	var sessionRepo ports.SessionRepository
-	var signInCodeRepo ports.SignInCodeRepository
-	var workspacePlanRepo ports.WorkspacePlanRepository
+	var accountRepo platformports.AccountRepository
+	var sessionRepo platformports.SessionRepository
+	var signInCodeRepo platformports.SignInCodeRepository
+	var workspacePlanRepo platformports.WorkspacePlanRepository
 	switch cfg.Storage {
 	case config.StorageMemory:
 		accountRepo = memory.NewAccountRepository()
@@ -212,7 +213,7 @@ func NewEmbedded(cfg config.Config) (*App, error) {
 // on (the hosted edition), the one the session middleware put in the request's
 // context, so a request signed out has none; otherwise the local edition's one
 // workspace (ADR 5).
-func workspacesFor(cfg config.Config) ports.WorkspaceResolver {
+func workspacesFor(cfg config.Config) platformports.WorkspaceResolver {
 	if cfg.SignIn.IsOn() {
 		return workspace.FromContext{}
 	}
@@ -224,7 +225,7 @@ func workspacesFor(cfg config.Config) ports.WorkspaceResolver {
 // NewEmbedded wires it, but opening no storage: it creates no data folder,
 // runs no migrations and isn't stopped by a locked folder. The CLI's help
 // reads the plan through it.
-func NewEntitlementsService(cfg config.Config) (ports.EntitlementsService, error) {
+func NewEntitlementsService(cfg config.Config) (platformports.EntitlementsService, error) {
 	if cfg.ServerURL != "" {
 		return httpclient.NewEntitlementsService(cfg.ServerURL)
 	}
@@ -249,7 +250,7 @@ var ErrNoPlanChangesOverAServer = errors.New("A plan cannot be changed through a
 // which closes that storage. The local edition's plan is fixed, so otherwise
 // it refuses with ErrLocalPlanIsFixed, or ErrNoPlanChangesOverAServer with
 // cfg.ServerURL set, opening no storage.
-func NewBilling(cfg config.Config) (ports.BillingService, error) {
+func NewBilling(cfg config.Config) (platformports.BillingService, error) {
 	if cfg.ServerURL != "" {
 		return nil, ErrNoPlanChangesOverAServer
 	}
@@ -267,7 +268,7 @@ func NewBilling(cfg config.Config) (ports.BillingService, error) {
 // runs on, which a caller that outlives one command should do (it is an
 // io.Closer).
 type closableBilling struct {
-	ports.BillingService
+	platformports.BillingService
 	closeStorage func() error
 }
 
@@ -382,7 +383,7 @@ func deviceList(devices []string) string {
 // entitlementsProviderFor picks the plans each workspace is on: with sign-in on
 // (the hosted edition), hostedEntitlementsProvider's, read from workspacePlans;
 // otherwise the local edition's one plan, localEntitlementsProvider's.
-func entitlementsProviderFor(cfg config.Config, workspacePlans ports.WorkspacePlanRepository) (plans.Provider, error) {
+func entitlementsProviderFor(cfg config.Config, workspacePlans platformports.WorkspacePlanRepository) (plans.Provider, error) {
 	file, err := loadPlansFile(cfg.PlansFile)
 	if err != nil {
 		return plans.Provider{}, err
@@ -421,7 +422,7 @@ func localEntitlementsProvider(file plans.File) plans.Provider {
 // hostedEntitlementsProvider answers each workspace's stored plan, or the
 // file's NewWorkspacePlan for a workspace with none, with upgrade hints that
 // never name LocalPlan, which the hosted edition doesn't offer.
-func hostedEntitlementsProvider(file plans.File, workspacePlans ports.WorkspacePlanRepository) plans.Provider {
+func hostedEntitlementsProvider(file plans.File, workspacePlans platformports.WorkspacePlanRepository) plans.Provider {
 	return plans.Provider{
 		Catalog:         file.Catalog,
 		PlanOf:          plans.StoredPlanOf(workspacePlans, file.NewWorkspacePlan),

@@ -11,7 +11,8 @@ import (
 	"time"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi/openapi"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // Options configures the HTTP handler.
@@ -21,7 +22,7 @@ type Options struct {
 	// sample:end
 	// Entitlements answers GET /api/v1/entitlements: the current
 	// workspace's plan and its limits.
-	Entitlements ports.EntitlementsService
+	Entitlements platformports.EntitlementsService
 	Logger       *slog.Logger
 	// Ready reports whether storage can be reached, for GET /readyz. When
 	// nil, the server is always ready (as with memory storage).
@@ -36,7 +37,7 @@ type Options struct {
 	Warnings []string
 	// SignIn knows each session's account. When set, a request with a
 	// session cookie runs in that account's workspace.
-	SignIn ports.SignInService
+	SignIn platformports.SignInService
 	// IsDevSignInOn serves the dev sign-in under /auth/dev. It needs SignIn.
 	IsDevSignInOn bool
 	// SignInProvider serves the OIDC sign-in under /auth/oidc. It needs SignIn.

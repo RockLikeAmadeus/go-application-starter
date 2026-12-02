@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 )
 
 // signInGoesTo answers GET /auth/sign-in by sending the browser to the

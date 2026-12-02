@@ -10,8 +10,9 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/memory"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
 	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )
 
@@ -25,7 +26,7 @@ func newService() (*app.ItemService, *testsupport.FixedClock) {
 // newServiceWith builds the service on the given repository, resolver and
 // entitlements, with a fixed clock and sequential IDs.
 func newServiceWith(
-	repo ports.ItemRepository, workspaces ports.WorkspaceResolver, entitlementsProvider ports.EntitlementsProvider,
+	repo ports.ItemRepository, workspaces platformports.WorkspaceResolver, entitlementsProvider platformports.EntitlementsProvider,
 ) (*app.ItemService, *testsupport.FixedClock) {
 	clock := testsupport.NewFixedClock(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
 	return app.NewItemService(repo, workspaces, entitlementsProvider, clock, testsupport.NewSequentialIDs("item")), clock
@@ -84,7 +85,7 @@ func freePlan(whenOver platformdomain.OverLimitBehavior) testsupport.FixedEntitl
 
 // serviceWithItems returns a service on entitlements whose workspace already
 // has the named items, made on a plan with no limits, and those items.
-func serviceWithItems(t *testing.T, entitlementsProvider ports.EntitlementsProvider, names ...string) (*app.ItemService, []domain.Item) {
+func serviceWithItems(t *testing.T, entitlementsProvider platformports.EntitlementsProvider, names ...string) (*app.ItemService, []domain.Item) {
 	t.Helper()
 	repo := memory.NewItemRepository()
 	unlimited, _ := newServiceWith(repo, testsupport.FixedWorkspace(workspace), testsupport.FixedEntitlements{})
@@ -203,7 +204,7 @@ var limitedUseCases = map[string]func(context.Context, *app.ItemService, domain.
 // errPlans is the error unavailablePlans fails with.
 var errPlans = errors.New("plans unavailable")
 
-// unavailablePlans is a ports.EntitlementsProvider whose lookup always fails.
+// unavailablePlans is a platformports.EntitlementsProvider whose lookup always fails.
 type unavailablePlans struct{}
 
 func (unavailablePlans) For(context.Context, platformdomain.WorkspaceID) (platformdomain.Entitlements, error) {

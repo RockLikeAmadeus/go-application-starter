@@ -14,7 +14,7 @@ import (
 	"slices"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 )
 
 // Catalog holds each plan's entitlements, by plan name.

@@ -8,17 +8,18 @@ import (
 	"fmt"
 
 	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // ItemService implements ports.ItemService.
 type ItemService struct {
 	repo                 ports.ItemRepository
-	workspaces           ports.WorkspaceResolver
-	entitlementsProvider ports.EntitlementsProvider
-	clock                ports.Clock
-	ids                  ports.IDGenerator
+	workspaces           platformports.WorkspaceResolver
+	entitlementsProvider platformports.EntitlementsProvider
+	clock                platformports.Clock
+	ids                  platformports.IDGenerator
 }
 
 var _ ports.ItemService = (*ItemService)(nil)
@@ -26,10 +27,10 @@ var _ ports.ItemService = (*ItemService)(nil)
 // NewItemService wires the use cases to their driven ports.
 func NewItemService(
 	repo ports.ItemRepository,
-	workspaces ports.WorkspaceResolver,
-	entitlementsProvider ports.EntitlementsProvider,
-	clock ports.Clock,
-	ids ports.IDGenerator,
+	workspaces platformports.WorkspaceResolver,
+	entitlementsProvider platformports.EntitlementsProvider,
+	clock platformports.Clock,
+	ids platformports.IDGenerator,
 ) *ItemService {
 	return &ItemService{repo: repo, workspaces: workspaces, entitlementsProvider: entitlementsProvider, clock: clock, ids: ids}
 }

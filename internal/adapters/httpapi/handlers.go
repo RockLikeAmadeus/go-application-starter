@@ -5,7 +5,8 @@ package httpapi
 
 import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi/openapi"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // Handlers translates between HTTP DTOs and the core. Errors returned from
@@ -14,7 +15,7 @@ type Handlers struct {
 	// sample:start
 	items ports.ItemService
 	// sample:end
-	entitlements ports.EntitlementsService
+	entitlements platformports.EntitlementsService
 	isDataLocal  bool
 	isSignInOn   bool
 	warnings     []string

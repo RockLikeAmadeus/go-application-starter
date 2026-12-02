@@ -6,8 +6,8 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/storageutil"
 	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 const itemsTable = "items"

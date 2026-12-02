@@ -5,7 +5,7 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/memory"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/storagetest"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 func TestItemRepositoryContract(t *testing.T) {

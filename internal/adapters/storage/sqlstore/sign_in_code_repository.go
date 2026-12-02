@@ -6,7 +6,7 @@ import (
 	"errors"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 )
 
 // SignInCodeRepository stores sign-in codes, in the sign_in_codes table.

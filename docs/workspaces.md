@@ -26,7 +26,7 @@ sequenceDiagram
 
 ### The resolvers
 
-`internal/core/ports` declares the port. `internal/adapters/workspace` implements it:
+`internal/core/platform/ports` declares the port. `internal/adapters/workspace` implements it:
 
 | Resolver | Used by | Answers |
 |---|---|---|

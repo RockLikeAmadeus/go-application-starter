@@ -42,7 +42,9 @@ linters:
             - "**/internal/core/product/domain/**"
             - "!$test"
           deny:
-            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/ports
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports
+              desc: domain must not depend on ports
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports
               desc: domain must not depend on ports
             - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/app
               desc: domain must not depend on use cases
