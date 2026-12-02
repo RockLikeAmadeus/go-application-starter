@@ -21,7 +21,7 @@ func TestSampleFiles(t *testing.T) {
 	// a directory that contains it.
 	for _, f := range []string{
 		"internal/core/product/domain/item.go",
-		"internal/core/app/item_service.go",
+		"internal/core/product/app/item_service.go",
 		"internal/adapters/storage/memory/item_repository.go",
 		"internal/adapters/cli/item.go",
 		"features/items.feature",

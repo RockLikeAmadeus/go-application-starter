@@ -35,8 +35,9 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/workspace"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/bootstrap"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/config"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
+	platformapp "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app"
 	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/app"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )
@@ -222,8 +223,8 @@ func (h *harness) usePlans(stored platformports.WorkspacePlanRepository, workspa
 		return err
 	}
 	h.plans = p
-	h.entitlements = app.NewEntitlementsService(p, workspaces)
-	h.billing = app.NewBillingService(stored, p)
+	h.entitlements = platformapp.NewEntitlementsService(p, workspaces)
+	h.billing = platformapp.NewBillingService(stored, p)
 	return nil
 }
 

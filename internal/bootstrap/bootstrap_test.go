@@ -23,7 +23,7 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/tokenstore"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/bootstrap"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/config"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )

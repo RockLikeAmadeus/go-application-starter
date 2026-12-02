@@ -46,7 +46,9 @@ linters:
               desc: domain must not depend on ports
             - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports
               desc: domain must not depend on ports
-            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/app
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app
+              desc: domain must not depend on use cases
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/product/app
               desc: domain must not depend on use cases
         # The fake sign-in provider is for tests only. The acceptance tests'
         # drivers and steps are test code that lives in non-test files.

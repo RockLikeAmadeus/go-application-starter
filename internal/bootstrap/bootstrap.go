@@ -26,9 +26,10 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/tokenstore"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/workspace"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/config"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
+	platformapp "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/app"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
@@ -194,10 +195,10 @@ func NewEmbedded(cfg config.Config) (*App, error) {
 		_ = a.Close()
 		return nil, err
 	}
-	a.Entitlements = app.NewEntitlementsService(entitlementsProvider, workspacesFor(cfg))
+	a.Entitlements = platformapp.NewEntitlementsService(entitlementsProvider, workspacesFor(cfg))
 	if cfg.SignIn.IsOn() {
-		a.SignIn = app.NewSignInService(accountRepo, sessionRepo, signInCodeRepo, system.Tokens{}, system.UUIDs{}, system.Clock{})
-		a.billing = app.NewBillingService(workspacePlanRepo, entitlementsProvider)
+		a.SignIn = platformapp.NewSignInService(accountRepo, sessionRepo, signInCodeRepo, system.Tokens{}, system.UUIDs{}, system.Clock{})
+		a.billing = platformapp.NewBillingService(workspacePlanRepo, entitlementsProvider)
 	}
 	// Build each use case on its repository and the driven ports:
 	// workspacesFor(cfg) (the session's workspace with sign-in on, else the
@@ -233,7 +234,7 @@ func NewEntitlementsService(cfg config.Config) (platformports.EntitlementsServic
 	if err != nil {
 		return nil, err
 	}
-	return app.NewEntitlementsService(localEntitlementsProvider(file), workspace.Local{}), nil
+	return platformapp.NewEntitlementsService(localEntitlementsProvider(file), workspace.Local{}), nil
 }
 
 // ErrLocalPlanIsFixed is the refusal to change a plan in the local edition,

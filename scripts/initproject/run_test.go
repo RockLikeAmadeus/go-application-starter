@@ -274,7 +274,7 @@ func TestRunRemovesDirectoriesTheSampleLeavesEmpty(t *testing.T) {
 	dir := t.TempDir()
 	writeTemplateRecord(t, dir)
 	files := []string{
-		"internal/core/app/item_service.go", // the directory's only file
+		"internal/core/product/app/item_service.go", // the directory's only file
 		"internal/core/product/domain/item.go",
 		"internal/core/product/domain/doc.go", // not sample, so domain/ stays
 	}
@@ -287,8 +287,8 @@ func TestRunRemovesDirectoriesTheSampleLeavesEmpty(t *testing.T) {
 		t.Fatalf("Run error = %v", err)
 	}
 
-	if _, err := os.Stat(filepath.Join(dir, "internal", "core", "app")); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("internal/core/app still exists (stat error %v), want it removed once empty", err)
+	if _, err := os.Stat(filepath.Join(dir, "internal", "core", "product", "app")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("internal/core/product/app still exists (stat error %v), want it removed once empty", err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "internal", "core", "product", "domain", "doc.go")); err != nil {
 		t.Errorf("internal/core/product/domain/doc.go: %v, want it kept", err)

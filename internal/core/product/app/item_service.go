@@ -1,6 +1,3 @@
-// Package app implements the driving ports (use cases) on top of the domain
-// and the driven ports. It contains orchestration only; business rules live
-// in the domain package.
 package app
 
 import (

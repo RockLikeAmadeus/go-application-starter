@@ -46,7 +46,7 @@ The web app avoids things appearing late (pop-in). `Layout` prefetches `entitlem
 
 ## Gating a new feature
 
-The template's sample, item export, follows every step below. While it's still in your project, read its code alongside this guide: `ExportItems` in `internal/core/app/item_service.go`, `item export` in `internal/adapters/cli/item.go`, the Export button in `web/src/features/items/ItemsPage.tsx`, and `features/plan-features.feature`. The steps use a made-up `widget-sharing`.
+The template's sample, item export, follows every step below. While it's still in your project, read its code alongside this guide: `ExportItems` in `internal/core/product/app/item_service.go`, `item export` in `internal/adapters/cli/item.go`, the Export button in `web/src/features/items/ItemsPage.tsx`, and `features/plan-features.feature`. The steps use a made-up `widget-sharing`.
 
 ### 1. The plans file
 
