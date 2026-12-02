@@ -1,6 +1,6 @@
 package tui
 
-import "github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+import "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 
 // gatedKeyHelp shows binding ("x export") in a screen's help line by its
 // feature's state on the plan: plainly when on, marked locked (with the

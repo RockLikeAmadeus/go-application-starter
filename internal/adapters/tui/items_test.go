@@ -11,9 +11,10 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/clientsignin"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/memory"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/app"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )
 
@@ -21,7 +22,7 @@ import (
 // commands synchronously, and assert on the rendered view.
 
 func newCore() ports.ItemService {
-	return app.NewItemService(memory.NewItemRepository(), testsupport.FixedWorkspace(domain.LocalWorkspace), testsupport.FixedEntitlements{},
+	return app.NewItemService(memory.NewItemRepository(), testsupport.FixedWorkspace(platformdomain.LocalWorkspace), testsupport.FixedEntitlements{},
 		testsupport.NewFixedClock(time.Unix(0, 0).UTC()), testsupport.NewSequentialIDs("item"))
 }
 
@@ -187,7 +188,7 @@ func TestTheItemsScreenTakesPartInTheSignedInViewOnlyWhileBrowsing(t *testing.T)
 type noSessionItems struct{ ports.ItemService }
 
 func (noSessionItems) ListItems(context.Context) ([]domain.Item, error) {
-	return nil, fmt.Errorf("load items: %w", domain.ErrNoWorkspace)
+	return nil, fmt.Errorf("load items: %w", platformdomain.ErrNoWorkspace)
 }
 
 func TestARequestRefusedForWantOfASessionShowsTheSignedOutScreenWithTheNotice(t *testing.T) {

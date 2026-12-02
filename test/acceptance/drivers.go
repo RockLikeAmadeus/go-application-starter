@@ -35,8 +35,10 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/workspace"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/bootstrap"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/config"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformapp "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/app"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )
 
@@ -46,12 +48,12 @@ type harness struct {
 	// sample:start
 	items ports.ItemService
 	// sample:end
-	entitlements ports.EntitlementsService
+	entitlements platformports.EntitlementsService
 	// plans sets the plans the core answers, and billing moves workspaces
 	// between them. Only the drivers that wire the core themselves set them:
 	// the desktop and mobile apps are on the local plan.
 	plans   *testPlans
-	billing ports.BillingService
+	billing platformports.BillingService
 	clock   *testsupport.FixedClock
 	cleanup func()
 	// reopen closes the desktop or mobile app and opens it again on the same
@@ -78,7 +80,7 @@ type harness struct {
 	// signIn signs scenarios in and out, and accounts holds the accounts
 	// they sign in to. Only the drivers running the hosted edition set them.
 	signIn   signInDriver
-	accounts ports.AccountRepository
+	accounts platformports.AccountRepository
 	// nativeSwaps keeps the latest sign-in code the command line swapped for
 	// a session token. Only the drivers whose server signs people in set it.
 	nativeSwaps *nativeSwapRecorder
@@ -215,14 +217,14 @@ func newHarness() *harness {
 // workspaces resolves. A workspace with no stored plan is on the edition's
 // starting plan. An admin moves workspaces on stored directly, as
 // `starter admin set-plan` would.
-func (h *harness) usePlans(stored ports.WorkspacePlanRepository, workspaces ports.WorkspaceResolver, e edition) error {
+func (h *harness) usePlans(stored platformports.WorkspacePlanRepository, workspaces platformports.WorkspaceResolver, e edition) error {
 	p, err := newTestPlans(stored, e)
 	if err != nil {
 		return err
 	}
 	h.plans = p
-	h.entitlements = app.NewEntitlementsService(p, workspaces)
-	h.billing = app.NewBillingService(stored, p)
+	h.entitlements = platformapp.NewEntitlementsService(p, workspaces)
+	h.billing = platformapp.NewBillingService(stored, p)
 	return nil
 }
 
@@ -246,7 +248,7 @@ func (h *harness) useSQLStore(db *sql.DB, e edition) error {
 
 // newItemService builds the Item use cases on repo, driven by the harness's clock,
 // in the workspace that workspaces resolves.
-func (h *harness) newItemService(repo ports.ItemRepository, workspaces ports.WorkspaceResolver) *app.ItemService {
+func (h *harness) newItemService(repo ports.ItemRepository, workspaces platformports.WorkspaceResolver) *app.ItemService {
 	return app.NewItemService(repo, workspaces, h.plans, h.clock, testsupport.NewSequentialIDs("item"))
 }
 

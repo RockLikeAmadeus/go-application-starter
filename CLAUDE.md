@@ -56,7 +56,7 @@ When you ask me a question, don't assume I know the tools, terms, or patterns be
 | Task | Command |
 |---|---|
 | Unit tests (Go race + Vitest) | `task test` (`task test:go`, `task test:web`) |
-| One Go test | `go test ./internal/core/app/ -run TestName` |
+| One Go test | `go test ./internal/core/platform/app/ -run TestName` |
 | Go benchmarks | `task bench` · narrow it: `task bench -- -bench ConflictCopies` (never run by `task check` or CI) |
 | Test database (Postgres) | `task db:up` (Postgres on :5432 for `STARTER_TEST_DATABASE_URL`; safe to re-run) · `task db:down`. Without the URL, Postgres tests skip |
 | Acceptance (Godog) | `task accept` · only WIP: `task accept -- --godog.tags=@wip` · one driver: `task accept -- -run 'TestFeatures/memory'` |
@@ -79,9 +79,12 @@ cmd/server, cmd/starter          entrypoints, which only call bootstrap + an ada
 cmd/desktop                      Wails v3 window around desktop.Open's handler (build tag `desktop`)
 build/desktop/{linux,windows}    the desktop app's packaging (.deb/.rpm/AppImage; NSIS setup program)
 cmd/mobile                       Wails v3 Android app around mobile.Open, plus the Bridge service (build tag `android`)
-internal/core/domain             entities, value rules, domain errors (stdlib only)
-internal/core/ports              interfaces: driving (…Service) + driven (…Repository, Clock, IDGenerator)
-internal/core/app                use cases implementing driving ports (orchestration only)
+internal/core/platform/domain    the platform's entities and value rules (accounts, sessions, workspaces, plans), and the domain errors (stdlib only)
+internal/core/product/domain     the product's entities and value rules (the sample's Item); may import platform/domain, as platformdomain
+internal/core/platform/ports     the platform's interfaces: driving (…Service) + driven (…Repository, Clock, IDGenerator), and WorkspaceRepository, which product repositories embed
+internal/core/product/ports      the product's interfaces (the sample's ItemService, ItemRepository); may import platform/ports, as platformports
+internal/core/platform/app       the platform's use cases implementing its driving ports (orchestration only)
+internal/core/product/app        the product's use cases implementing its driving ports (orchestration only)
 internal/adapters/httpapi        REST server (generated strict interface from OpenAPI), SPA serving, and sign-in under `/auth/` (session cookie or bearer token, OIDC routes over its `SignInProvider` interface, dev sign-in in `devsignin` builds, `/auth/native` for the command line)
 internal/adapters/httpclient     driving ports over HTTP, used by CLI/TUI in --server mode and by the desktop and mobile apps in remote mode; sends a bearer token from a token source
 internal/adapters/clientsignin   a client's sign-in and sign-out, shared by CLI, TUI, and the desktop and mobile apps in remote mode (through `httpapi.Options.ClientSignIn`); cancels a sign-in in progress; takes its pieces as interfaces, wired in bootstrap
@@ -105,7 +108,8 @@ test/packaging                   package check: builds the Linux packages and th
 
 ### Rules (enforced by depguard in `.golangci.yml`)
 
-- `core/domain` imports only the stdlib. `core/app` imports `domain` and `ports`, never adapters, `bootstrap`, `config`, `net/http`, `os`, or `database/sql`.
+- `core/platform/domain` imports only the stdlib, and `core/product/domain` only the stdlib and `core/platform/domain`. `core/platform/app` and `core/product/app` import the `domain` and `ports` packages, never adapters, `bootstrap`, `config`, `net/http`, `os`, or `database/sql`.
+- The core is split by kind, then by layer (ADR 10): `platform` (accounts, sessions, workspaces, plans, billing, the domain errors) and `product` (what the product exists to do; today the sample's Item). `product` may import `platform`; `platform` never imports `product` (depguard). Anything both use goes in `platform`. A file using both halves keeps the product's plain package names and imports the platform's as `platformdomain`, `platformports`, `platformapp` (`importas`).
 - Business rules live in `domain`. Use cases in `app` only orchestrate.
 - UIs call the core **only** through driving ports (the `…Service` interfaces in `ports`). Never put business logic in handlers, Cobra commands, Bubble Tea models, or React components.
 - A new storage backend implements the `…Repository` ports, runs each one's `storagetest` contract suite, and is wired (with its readiness check) in `internal/bootstrap` (`.claude/rules/storage.md`).

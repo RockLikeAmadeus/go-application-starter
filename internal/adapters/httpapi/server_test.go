@@ -14,7 +14,7 @@ import (
 	"testing/fstest"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // The web app manifest's type must not depend on the host's MIME tables:

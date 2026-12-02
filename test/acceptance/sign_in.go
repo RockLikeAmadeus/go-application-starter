@@ -17,9 +17,9 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/memory"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/system"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/workspace"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )
 

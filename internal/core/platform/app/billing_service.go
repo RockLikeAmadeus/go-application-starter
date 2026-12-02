@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 )
 
 // BillingService implements ports.BillingService.

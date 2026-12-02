@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpclient/apiclient"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 type ItemService struct {

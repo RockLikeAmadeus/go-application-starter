@@ -9,7 +9,7 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/workspace"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/bootstrap"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // registerEntitlementsSteps binds the steps about plans and which one a

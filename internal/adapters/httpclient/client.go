@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpclient/apiclient"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // newClient returns the generated API client for the server at baseURL, with a

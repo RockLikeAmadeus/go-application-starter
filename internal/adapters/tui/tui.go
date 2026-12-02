@@ -9,7 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/clientsignin"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // Ports are the driving ports the TUI can show screens for.

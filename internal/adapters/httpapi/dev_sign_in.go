@@ -5,8 +5,8 @@ import (
 	"html"
 	"net/http"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 )
 
 // DevIssuer is the issuer of the identities the dev sign-in signs in: anyone

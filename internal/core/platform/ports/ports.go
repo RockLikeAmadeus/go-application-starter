@@ -1,4 +1,5 @@
-// Package ports declares the boundaries of the hexagon.
+// Package ports declares the platform's boundaries of the hexagon, and the
+// shapes the product's ports build on, such as WorkspaceRepository.
 //
 // Driving (primary) ports are implemented by the core and called by UIs:
 // HTTP, CLI, TUI. Driven (secondary) ports are implemented by adapters and
@@ -9,39 +10,15 @@ import (
 	"context"
 	"time"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
-// sample:start
-
-// ItemService is the driving port for the Item use cases. Every UI talks to
-// the core exclusively through this interface, which is also implemented by
-// the HTTP client adapter so CLI/TUI can run against a remote server.
-type ItemService interface {
-	CreateItem(ctx context.Context, name string) (domain.Item, error)
-	GetItem(ctx context.Context, id string) (domain.Item, error)
-	ListItems(ctx context.Context) ([]domain.Item, error)
-	RenameItem(ctx context.Context, id, name string) (domain.Item, error)
-	DeleteItem(ctx context.Context, id string) error
-	ExportItems(ctx context.Context) ([]byte, error)
-}
-
-// ItemRepository is the driven port for persisting Items. FindAll orders them
-// by CreatedAt, then ID. Every implementation must pass
-// storagetest.RunItemRepositoryContract, which includes the workspace
-// isolation suite.
-type ItemRepository interface {
-	WorkspaceRepository[domain.Item]
-}
-
-// sample:end
-
 // WorkspaceRepository is the shape of a driven port for an entity whose records
-// belong to a workspace (ADR 5). Declare an entity's repository by embedding
-// it, and add any methods the entity needs:
+// belong to a workspace (ADR 5). Declare a product entity's repository in the
+// product's ports by embedding it, and add any methods the entity needs:
 //
 //	type WidgetRepository interface {
-//		WorkspaceRepository[domain.Widget]
+//		platformports.WorkspaceRepository[domain.Widget]
 //	}
 //
 // Every implementation must pass storagetest.RunWorkspaceIsolation. See

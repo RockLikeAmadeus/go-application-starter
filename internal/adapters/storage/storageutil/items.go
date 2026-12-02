@@ -5,12 +5,13 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 // WorkspaceItems returns the map's values in workspace, ordered by CreatedAt,
 // then ID, which is the contract of ports.ItemRepository.FindAll.
-func WorkspaceItems(itemsByID map[string]domain.Item, workspace domain.WorkspaceID) []domain.Item {
+func WorkspaceItems(itemsByID map[string]domain.Item, workspace platformdomain.WorkspaceID) []domain.Item {
 	items := make([]domain.Item, 0, len(itemsByID))
 	for _, item := range itemsByID {
 		if item.WorkspaceID == workspace {

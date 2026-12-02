@@ -7,8 +7,9 @@ import (
 	"testing"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // exportingItems is a ports.ItemService that exports csv and finds no item
@@ -21,7 +22,7 @@ type exportingItems struct {
 func (s exportingItems) ExportItems(context.Context) ([]byte, error) { return s.csv, nil }
 
 func (exportingItems) GetItem(context.Context, string) (domain.Item, error) {
-	return domain.Item{}, domain.ErrNotFound
+	return domain.Item{}, platformdomain.ErrNotFound
 }
 
 // The export is served as the core encodes it, as CSV, and "export" is never

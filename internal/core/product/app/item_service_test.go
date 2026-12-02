@@ -8,14 +8,16 @@ import (
 	"time"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/memory"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/app"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )
 
 // workspace is the workspace every newService request works in.
-const workspace domain.WorkspaceID = "ws-a"
+const workspace platformdomain.WorkspaceID = "ws-a"
 
 func newService() (*app.ItemService, *testsupport.FixedClock) {
 	return newServiceWith(memory.NewItemRepository(), testsupport.FixedWorkspace(workspace), testsupport.FixedEntitlements{})
@@ -24,7 +26,7 @@ func newService() (*app.ItemService, *testsupport.FixedClock) {
 // newServiceWith builds the service on the given repository, resolver and
 // entitlements, with a fixed clock and sequential IDs.
 func newServiceWith(
-	repo ports.ItemRepository, workspaces ports.WorkspaceResolver, entitlementsProvider ports.EntitlementsProvider,
+	repo ports.ItemRepository, workspaces platformports.WorkspaceResolver, entitlementsProvider platformports.EntitlementsProvider,
 ) (*app.ItemService, *testsupport.FixedClock) {
 	clock := testsupport.NewFixedClock(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
 	return app.NewItemService(repo, workspaces, entitlementsProvider, clock, testsupport.NewSequentialIDs("item")), clock
@@ -64,7 +66,7 @@ func TestCreateItem_ValidationErrorIsNotPersisted(t *testing.T) {
 	svc, _ := newService()
 	ctx := context.Background()
 
-	if _, err := svc.CreateItem(ctx, ""); !errors.Is(err, domain.ErrValidation) {
+	if _, err := svc.CreateItem(ctx, ""); !errors.Is(err, platformdomain.ErrValidation) {
 		t.Fatalf("err = %v, want ErrValidation", err)
 	}
 	items, _ := svc.ListItems(ctx)
@@ -74,16 +76,16 @@ func TestCreateItem_ValidationErrorIsNotPersisted(t *testing.T) {
 }
 
 // freePlan is a plan allowing 3 items, with whenOver past the limit.
-func freePlan(whenOver domain.OverLimitBehavior) testsupport.FixedEntitlements {
+func freePlan(whenOver platformdomain.OverLimitBehavior) testsupport.FixedEntitlements {
 	return testsupport.FixedEntitlements{
 		Plan:   "free",
-		Limits: map[string]domain.Limit{"items": {Name: "items", Max: 3, WhenOver: whenOver}},
+		Limits: map[string]platformdomain.Limit{"items": {Name: "items", Max: 3, WhenOver: whenOver}},
 	}
 }
 
 // serviceWithItems returns a service on entitlements whose workspace already
 // has the named items, made on a plan with no limits, and those items.
-func serviceWithItems(t *testing.T, entitlementsProvider ports.EntitlementsProvider, names ...string) (*app.ItemService, []domain.Item) {
+func serviceWithItems(t *testing.T, entitlementsProvider platformports.EntitlementsProvider, names ...string) (*app.ItemService, []domain.Item) {
 	t.Helper()
 	repo := memory.NewItemRepository()
 	unlimited, _ := newServiceWith(repo, testsupport.FixedWorkspace(workspace), testsupport.FixedEntitlements{})
@@ -101,13 +103,13 @@ func serviceWithItems(t *testing.T, entitlementsProvider ports.EntitlementsProvi
 
 // overTheFreePlan returns a service on freePlan(whenOver) whose workspace
 // already has four items, and those items.
-func overTheFreePlan(t *testing.T, whenOver domain.OverLimitBehavior) (*app.ItemService, []domain.Item) {
+func overTheFreePlan(t *testing.T, whenOver platformdomain.OverLimitBehavior) (*app.ItemService, []domain.Item) {
 	t.Helper()
 	return serviceWithItems(t, freePlan(whenOver), "First", "Second", "Third", "Fourth")
 }
 
 func TestCreateItem_AtTheLimitIsRefusedAndSavesNothing(t *testing.T) {
-	svc, _ := newServiceWith(memory.NewItemRepository(), testsupport.FixedWorkspace(workspace), freePlan(domain.BlockNew))
+	svc, _ := newServiceWith(memory.NewItemRepository(), testsupport.FixedWorkspace(workspace), freePlan(platformdomain.BlockNew))
 	ctx := context.Background()
 	for _, name := range []string{"First", "Second", "Third"} {
 		if _, err := svc.CreateItem(ctx, name); err != nil {
@@ -116,7 +118,7 @@ func TestCreateItem_AtTheLimitIsRefusedAndSavesNothing(t *testing.T) {
 	}
 
 	_, err := svc.CreateItem(ctx, "Fourth")
-	var limitErr *domain.LimitError
+	var limitErr *platformdomain.LimitError
 	if !errors.As(err, &limitErr) || limitErr.Limit != "items" || limitErr.Max != 3 || limitErr.IsReadOnly {
 		t.Fatalf("err = %v, want the limit of 3 items reached", err)
 	}
@@ -142,11 +144,11 @@ func TestRenameItem_UpdatesTimestamp(t *testing.T) {
 
 func TestRenameItem_OverALimit(t *testing.T) {
 	cases := map[string]struct {
-		whenOver  domain.OverLimitBehavior
+		whenOver  platformdomain.OverLimitBehavior
 		isRefused bool
 	}{
-		"that makes them read only is refused and saves nothing": {domain.ReadOnly, true},
-		"that blocks new ones works":                             {domain.BlockNew, false},
+		"that makes them read only is refused and saves nothing": {platformdomain.ReadOnly, true},
+		"that blocks new ones works":                             {platformdomain.BlockNew, false},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -162,7 +164,7 @@ func TestRenameItem_OverALimit(t *testing.T) {
 				}
 				return
 			}
-			var limitErr *domain.LimitError
+			var limitErr *platformdomain.LimitError
 			if !errors.As(err, &limitErr) || limitErr.Limit != "items" || limitErr.Max != 3 || !limitErr.IsReadOnly {
 				t.Fatalf("err = %v, want items read only while over the limit of 3", err)
 			}
@@ -174,14 +176,14 @@ func TestRenameItem_OverALimit(t *testing.T) {
 }
 
 func TestDeleteItem_OverAReadOnlyLimitWorks(t *testing.T) {
-	svc, items := overTheFreePlan(t, domain.ReadOnly)
+	svc, items := overTheFreePlan(t, platformdomain.ReadOnly)
 	ctx := context.Background()
 	last := items[len(items)-1]
 
 	if err := svc.DeleteItem(ctx, last.ID); err != nil {
 		t.Fatalf("DeleteItem: %v", err)
 	}
-	if _, err := svc.GetItem(ctx, last.ID); !errors.Is(err, domain.ErrNotFound) {
+	if _, err := svc.GetItem(ctx, last.ID); !errors.Is(err, platformdomain.ErrNotFound) {
 		t.Errorf("GetItem after delete err = %v, want ErrNotFound", err)
 	}
 }
@@ -202,11 +204,11 @@ var limitedUseCases = map[string]func(context.Context, *app.ItemService, domain.
 // errPlans is the error unavailablePlans fails with.
 var errPlans = errors.New("plans unavailable")
 
-// unavailablePlans is a ports.EntitlementsProvider whose lookup always fails.
+// unavailablePlans is a platformports.EntitlementsProvider whose lookup always fails.
 type unavailablePlans struct{}
 
-func (unavailablePlans) For(context.Context, domain.WorkspaceID) (domain.Entitlements, error) {
-	return domain.Entitlements{}, errPlans
+func (unavailablePlans) For(context.Context, platformdomain.WorkspaceID) (platformdomain.Entitlements, error) {
+	return platformdomain.Entitlements{}, errPlans
 }
 
 func TestUseCases_WhenThePlanCantBeLookedUpAreRefusedAndSaveNothing(t *testing.T) {
@@ -234,7 +236,7 @@ var errCount = errors.New("storage unavailable")
 // calls go to the repository it wraps.
 type uncountableRepo struct{ ports.ItemRepository }
 
-func (uncountableRepo) FindAll(context.Context, domain.WorkspaceID) ([]domain.Item, error) {
+func (uncountableRepo) FindAll(context.Context, platformdomain.WorkspaceID) ([]domain.Item, error) {
 	return nil, errCount
 }
 
@@ -265,8 +267,8 @@ func TestUseCases_WhenTheItemsCantBeCountedAreRefusedAndSaveNothing(t *testing.T
 // exportPlan is a plan with item export on or off, shown locked when off.
 func exportPlan(isOn bool) testsupport.FixedEntitlements {
 	return testsupport.FixedEntitlements{
-		Features: map[string]domain.Feature{
-			"item-export": {Key: "item-export", Name: "Item export", IsOn: isOn, WhenOff: domain.ShowLocked},
+		Features: map[string]platformdomain.Feature{
+			"item-export": {Key: "item-export", Name: "Item export", IsOn: isOn, WhenOff: platformdomain.ShowLocked},
 		},
 	}
 }
@@ -299,7 +301,7 @@ func TestExportItems(t *testing.T) {
 		svc, _ := serviceWithItems(t, exportPlan(false), "First")
 
 		got, err := svc.ExportItems(context.Background())
-		var featureErr *domain.FeatureError
+		var featureErr *platformdomain.FeatureError
 		if !errors.As(err, &featureErr) || featureErr.Feature != "item-export" {
 			t.Fatalf("err = %v, want item-export refused", err)
 		}
@@ -322,7 +324,7 @@ func TestExportItems(t *testing.T) {
 
 func TestRenameItem_NotFound(t *testing.T) {
 	svc, _ := newService()
-	if _, err := svc.RenameItem(context.Background(), "missing", "x"); !errors.Is(err, domain.ErrNotFound) {
+	if _, err := svc.RenameItem(context.Background(), "missing", "x"); !errors.Is(err, platformdomain.ErrNotFound) {
 		t.Fatalf("err = %v, want ErrNotFound", err)
 	}
 }
@@ -335,7 +337,7 @@ func TestDeleteItem(t *testing.T) {
 	if err := svc.DeleteItem(ctx, created.ID); err != nil {
 		t.Fatalf("DeleteItem: %v", err)
 	}
-	if _, err := svc.GetItem(ctx, created.ID); !errors.Is(err, domain.ErrNotFound) {
+	if _, err := svc.GetItem(ctx, created.ID); !errors.Is(err, platformdomain.ErrNotFound) {
 		t.Errorf("GetItem after delete err = %v, want ErrNotFound", err)
 	}
 }
@@ -349,17 +351,17 @@ func (r *untouchedRepo) Save(context.Context, domain.Item) error {
 	return nil
 }
 
-func (r *untouchedRepo) FindByID(context.Context, domain.WorkspaceID, string) (domain.Item, error) {
+func (r *untouchedRepo) FindByID(context.Context, platformdomain.WorkspaceID, string) (domain.Item, error) {
 	r.calls++
 	return domain.Item{}, nil
 }
 
-func (r *untouchedRepo) FindAll(context.Context, domain.WorkspaceID) ([]domain.Item, error) {
+func (r *untouchedRepo) FindAll(context.Context, platformdomain.WorkspaceID) ([]domain.Item, error) {
 	r.calls++
 	return nil, nil
 }
 
-func (r *untouchedRepo) Delete(context.Context, domain.WorkspaceID, string) error {
+func (r *untouchedRepo) Delete(context.Context, platformdomain.WorkspaceID, string) error {
 	r.calls++
 	return nil
 }
@@ -395,7 +397,7 @@ func TestUseCases_WithoutAWorkspaceAreRefusedBeforeStorage(t *testing.T) {
 			repo := &untouchedRepo{}
 			svc, _ := newServiceWith(repo, testsupport.NoWorkspace{}, testsupport.FixedEntitlements{})
 
-			if err := call(context.Background(), svc); !errors.Is(err, domain.ErrNoWorkspace) {
+			if err := call(context.Background(), svc); !errors.Is(err, platformdomain.ErrNoWorkspace) {
 				t.Errorf("err = %v, want ErrNoWorkspace", err)
 			}
 			if repo.calls != 0 {

@@ -11,8 +11,8 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpclient"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpclient/apiclient"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/app"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/testsupport"
 )
 

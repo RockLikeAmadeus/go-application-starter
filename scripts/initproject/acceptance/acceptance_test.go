@@ -273,7 +273,7 @@ func (p *project) noTemplateName() error {
 }
 
 var sampleFiles = []string{
-	"internal/core/domain/item.go",
+	"internal/core/product/domain/item.go",
 	"features/items.feature",
 	"web/src/features/items/ItemsPage.tsx",
 }

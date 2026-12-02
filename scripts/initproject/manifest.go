@@ -29,10 +29,11 @@ var toolFiles = []string{
 // fenced with sample:start / sample:end markers instead (see RemoveBlocks).
 var SampleFiles = []string{
 	// Core
-	"internal/core/domain/item.go",
-	"internal/core/domain/item_test.go",
-	"internal/core/app/item_service.go",
-	"internal/core/app/item_service_test.go",
+	"internal/core/product/domain/item.go",
+	"internal/core/product/domain/item_test.go",
+	"internal/core/product/ports/item.go",
+	"internal/core/product/app/item_service.go",
+	"internal/core/product/app/item_service_test.go",
 
 	// Storage
 	"internal/adapters/storage/memory/item_repository.go",

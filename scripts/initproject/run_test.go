@@ -107,7 +107,7 @@ func TestRunRemovesTheSampleOnlyWhenAsked(t *testing.T) {
 			dir := t.TempDir()
 			writeTemplateRecord(t, dir)
 			files := map[string]string{
-				"internal/core/domain/item.go":         "package domain\n",
+				"internal/core/product/domain/item.go": "package domain\n",
 				"web/src/features/items/ItemsPage.tsx": "export {};\n",
 				"internal/bootstrap/bootstrap.go":      bootstrap,
 			}
@@ -122,7 +122,7 @@ func TestRunRemovesTheSampleOnlyWhenAsked(t *testing.T) {
 				t.Fatalf("Run error = %v", err)
 			}
 
-			for _, rel := range []string{"internal/core/domain/item.go", "web/src/features/items"} {
+			for _, rel := range []string{"internal/core/product/domain/item.go", "web/src/features/items"} {
 				_, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel)))
 				if isPresent := err == nil; isPresent != tt.wantSample {
 					t.Errorf("%s exists = %v, want %v", rel, isPresent, tt.wantSample)
@@ -274,9 +274,9 @@ func TestRunRemovesDirectoriesTheSampleLeavesEmpty(t *testing.T) {
 	dir := t.TempDir()
 	writeTemplateRecord(t, dir)
 	files := []string{
-		"internal/core/app/item_service.go", // the directory's only file
-		"internal/core/domain/item.go",
-		"internal/core/domain/errors.go", // not sample, so domain/ stays
+		"internal/core/product/app/item_service.go", // the directory's only file
+		"internal/core/product/domain/item.go",
+		"internal/core/product/domain/doc.go", // not sample, so domain/ stays
 	}
 	for _, rel := range files {
 		writeFile(t, dir, rel, "package x\n")
@@ -287,11 +287,11 @@ func TestRunRemovesDirectoriesTheSampleLeavesEmpty(t *testing.T) {
 		t.Fatalf("Run error = %v", err)
 	}
 
-	if _, err := os.Stat(filepath.Join(dir, "internal", "core", "app")); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("internal/core/app still exists (stat error %v), want it removed once empty", err)
+	if _, err := os.Stat(filepath.Join(dir, "internal", "core", "product", "app")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("internal/core/product/app still exists (stat error %v), want it removed once empty", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "internal", "core", "domain", "errors.go")); err != nil {
-		t.Errorf("internal/core/domain/errors.go: %v, want it kept", err)
+	if _, err := os.Stat(filepath.Join(dir, "internal", "core", "product", "domain", "doc.go")); err != nil {
+		t.Errorf("internal/core/product/domain/doc.go: %v, want it kept", err)
 	}
 }
 

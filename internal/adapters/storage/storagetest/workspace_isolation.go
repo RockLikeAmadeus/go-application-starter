@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
 )
 
 // RecordKind tells RunWorkspaceIsolation how to make and read the records of one

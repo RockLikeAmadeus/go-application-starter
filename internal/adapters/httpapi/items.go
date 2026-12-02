@@ -5,7 +5,7 @@ import (
 	"context"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi/openapi"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 // The Items endpoints.

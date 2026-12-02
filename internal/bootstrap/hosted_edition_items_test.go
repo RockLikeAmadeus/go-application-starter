@@ -14,7 +14,7 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/bootstrap"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/config"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 func TestNewEmbedded_WithSignInOnListsNoItemsWithoutAWorkspaceInTheContext(t *testing.T) {

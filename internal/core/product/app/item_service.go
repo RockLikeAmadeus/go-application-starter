@@ -1,23 +1,22 @@
-// Package app implements the driving ports (use cases) on top of the domain
-// and the driven ports. It contains orchestration only; business rules live
-// in the domain package.
 package app
 
 import (
 	"context"
 	"fmt"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // ItemService implements ports.ItemService.
 type ItemService struct {
 	repo                 ports.ItemRepository
-	workspaces           ports.WorkspaceResolver
-	entitlementsProvider ports.EntitlementsProvider
-	clock                ports.Clock
-	ids                  ports.IDGenerator
+	workspaces           platformports.WorkspaceResolver
+	entitlementsProvider platformports.EntitlementsProvider
+	clock                platformports.Clock
+	ids                  platformports.IDGenerator
 }
 
 var _ ports.ItemService = (*ItemService)(nil)
@@ -25,10 +24,10 @@ var _ ports.ItemService = (*ItemService)(nil)
 // NewItemService wires the use cases to their driven ports.
 func NewItemService(
 	repo ports.ItemRepository,
-	workspaces ports.WorkspaceResolver,
-	entitlementsProvider ports.EntitlementsProvider,
-	clock ports.Clock,
-	ids ports.IDGenerator,
+	workspaces platformports.WorkspaceResolver,
+	entitlementsProvider platformports.EntitlementsProvider,
+	clock platformports.Clock,
+	ids platformports.IDGenerator,
 ) *ItemService {
 	return &ItemService{repo: repo, workspaces: workspaces, entitlementsProvider: entitlementsProvider, clock: clock, ids: ids}
 }
@@ -41,14 +40,14 @@ const itemExport = "item-export"
 
 // itemUsage returns the workspace's entitlements and how many items it has,
 // for checking the items limit.
-func (s *ItemService) itemUsage(ctx context.Context, workspace domain.WorkspaceID) (domain.Entitlements, int, error) {
+func (s *ItemService) itemUsage(ctx context.Context, workspace platformdomain.WorkspaceID) (platformdomain.Entitlements, int, error) {
 	entitlements, err := s.entitlementsProvider.For(ctx, workspace)
 	if err != nil {
-		return domain.Entitlements{}, 0, err
+		return platformdomain.Entitlements{}, 0, err
 	}
 	existing, err := s.repo.FindAll(ctx, workspace)
 	if err != nil {
-		return domain.Entitlements{}, 0, fmt.Errorf("count items: %w", err)
+		return platformdomain.Entitlements{}, 0, fmt.Errorf("count items: %w", err)
 	}
 	return entitlements, len(existing), nil
 }

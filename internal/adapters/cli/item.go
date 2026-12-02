@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/bootstrap"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 func newItemCmd(open appOpener) *cobra.Command {

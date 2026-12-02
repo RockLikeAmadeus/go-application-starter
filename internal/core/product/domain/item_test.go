@@ -6,12 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 var now = time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 
-const ws domain.WorkspaceID = "ws-1"
+const ws platformdomain.WorkspaceID = "ws-1"
 
 func TestNewItem_SetsWorkspace(t *testing.T) {
 	item, err := domain.NewItem(ws, "id-1", "Widget", now)
@@ -45,7 +46,7 @@ func TestNewItem_RejectsInvalidNames(t *testing.T) {
 	for name, input := range cases {
 		t.Run(name, func(t *testing.T) {
 			_, err := domain.NewItem(ws, "id-1", input, now)
-			if !errors.Is(err, domain.ErrValidation) {
+			if !errors.Is(err, platformdomain.ErrValidation) {
 				t.Fatalf("err = %v, want ErrValidation", err)
 			}
 		})
@@ -86,7 +87,7 @@ func TestItem_Rename(t *testing.T) {
 
 func TestItem_RenameRejectsEmpty(t *testing.T) {
 	item, _ := domain.NewItem(ws, "id-1", "Old", now)
-	if err := item.Rename(" ", now); !errors.Is(err, domain.ErrValidation) {
+	if err := item.Rename(" ", now); !errors.Is(err, platformdomain.ErrValidation) {
 		t.Fatalf("err = %v, want ErrValidation", err)
 	}
 	if item.Name != "Old" {

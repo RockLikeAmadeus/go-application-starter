@@ -15,7 +15,8 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/browsersignin"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/clientsignin"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpclient"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformports "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 // signInTimeout is how long a scenario waits for the command line to sign in.
@@ -26,7 +27,7 @@ const signInTimeout = 10 * time.Second
 type commandLine struct {
 	*memoryTokenStore
 	client       *clientsignin.Client
-	entitlements ports.EntitlementsService
+	entitlements platformports.EntitlementsService
 	// sample:start
 	items ports.ItemService
 	// sample:end

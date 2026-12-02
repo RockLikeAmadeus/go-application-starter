@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 func TestSignInCode_VerifiedByTheVerifierBehindItsChallenge(t *testing.T) {

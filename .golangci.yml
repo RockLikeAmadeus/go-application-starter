@@ -9,6 +9,7 @@ linters:
   enable:
     - depguard
     - errorlint
+    - importas
     - misspell
     - revive
     - unconvert
@@ -35,15 +36,29 @@ linters:
               desc: persistence belongs in a storage adapter
             - pkg: os
               desc: I/O belongs in an adapter
+        # The core is split by kind (docs/adr/0010-platform-and-product.md):
+        # the platform is the machinery any product needs, and knows nothing
+        # of the product built on it. This holds for its tests too.
+        platform:
+          files:
+            - "**/internal/core/platform/**"
+          deny:
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/product
+              desc: the platform must not depend on the product; move what both need into the platform
         # Domain is the innermost ring: it may not even see ports.
         domain:
           files:
-            - "**/internal/core/domain/**"
+            - "**/internal/core/platform/domain/**"
+            - "**/internal/core/product/domain/**"
             - "!$test"
           deny:
-            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/ports
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports
               desc: domain must not depend on ports
-            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/app
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports
+              desc: domain must not depend on ports
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app
+              desc: domain must not depend on use cases
+            - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/product/app
               desc: domain must not depend on use cases
         # The fake sign-in provider is for tests only. The acceptance tests'
         # drivers and steps are test code that lives in non-test files.
@@ -77,6 +92,18 @@ linters:
               desc: core tests use no network
             - pkg: os
               desc: core tests use no files or environment; use the testsupport fakes
+    # The platform's and the product's core packages share names (domain,
+    # ports, app). A file that needs both keeps the product's plain names and
+    # renames the platform's, always to these. A plain import stays allowed.
+    importas:
+      no-unaliased: false
+      alias:
+        - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain
+          alias: platformdomain
+        - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/ports
+          alias: platformports
+        - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/app
+          alias: platformapp
     staticcheck:
       # golangci-lint's default checks, plus -ST1005: error strings users read
       # are whole sentences, capitalised and ending in a full stop

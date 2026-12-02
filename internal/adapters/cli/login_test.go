@@ -19,7 +19,7 @@ import (
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/tui"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/bootstrap"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/config"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // Signing in stores a token only: it never picks the server, so with none set

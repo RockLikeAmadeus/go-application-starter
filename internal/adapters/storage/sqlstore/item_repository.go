@@ -5,7 +5,8 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 const itemColumns = `workspace_id, id, name, created_at, updated_at`
@@ -28,17 +29,17 @@ func (r *ItemRepository) Save(ctx context.Context, item domain.Item) error {
 	return err
 }
 
-func (r *ItemRepository) FindByID(ctx context.Context, workspace domain.WorkspaceID, id string) (domain.Item, error) {
+func (r *ItemRepository) FindByID(ctx context.Context, workspace platformdomain.WorkspaceID, id string) (domain.Item, error) {
 	row := r.db.QueryRowContext(ctx,
 		`SELECT `+itemColumns+` FROM items WHERE workspace_id = $1 AND id = $2`, workspace, id)
 	item, err := scanItem(row)
 	if errors.Is(err, sql.ErrNoRows) {
-		return domain.Item{}, domain.ErrNotFound
+		return domain.Item{}, platformdomain.ErrNotFound
 	}
 	return item, err
 }
 
-func (r *ItemRepository) FindAll(ctx context.Context, workspace domain.WorkspaceID) ([]domain.Item, error) {
+func (r *ItemRepository) FindAll(ctx context.Context, workspace platformdomain.WorkspaceID) ([]domain.Item, error) {
 	rows, err := r.db.QueryContext(ctx,
 		`SELECT `+itemColumns+` FROM items WHERE workspace_id = $1 ORDER BY created_at, id`, workspace)
 	if err != nil {
@@ -56,7 +57,7 @@ func (r *ItemRepository) FindAll(ctx context.Context, workspace domain.Workspace
 	return items, rows.Err()
 }
 
-func (r *ItemRepository) Delete(ctx context.Context, workspace domain.WorkspaceID, id string) error {
+func (r *ItemRepository) Delete(ctx context.Context, workspace platformdomain.WorkspaceID, id string) error {
 	res, err := r.db.ExecContext(ctx,
 		`DELETE FROM items WHERE workspace_id = $1 AND id = $2`, workspace, id)
 	if err != nil {
@@ -67,7 +68,7 @@ func (r *ItemRepository) Delete(ctx context.Context, workspace domain.WorkspaceI
 		return err
 	}
 	if n == 0 {
-		return domain.ErrNotFound
+		return platformdomain.ErrNotFound
 	}
 	return nil
 }

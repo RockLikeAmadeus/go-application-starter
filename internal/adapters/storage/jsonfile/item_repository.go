@@ -5,8 +5,9 @@ import (
 	"time"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/storageutil"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/ports"
 )
 
 const itemsTable = "items"
@@ -14,11 +15,11 @@ const itemsTable = "items"
 // itemRecord is the on-disk shape of an Item. Keeping it separate from the
 // domain type lets the file format evolve independently.
 type itemRecord struct {
-	ID          string             `json:"id"`
-	WorkspaceID domain.WorkspaceID `json:"workspaceId"`
-	Name        string             `json:"name"`
-	CreatedAt   time.Time          `json:"createdAt"`
-	UpdatedAt   time.Time          `json:"updatedAt"`
+	ID          string                     `json:"id"`
+	WorkspaceID platformdomain.WorkspaceID `json:"workspaceId"`
+	Name        string                     `json:"name"`
+	CreatedAt   time.Time                  `json:"createdAt"`
+	UpdatedAt   time.Time                  `json:"updatedAt"`
 }
 
 func toRecord(i domain.Item) itemRecord {
@@ -60,7 +61,7 @@ func (r *ItemRepository) Save(_ context.Context, item domain.Item) error {
 	return writeRecord(r.store, itemsTable, item.ID, toRecord(item))
 }
 
-func (r *ItemRepository) FindByID(_ context.Context, workspace domain.WorkspaceID, id string) (domain.Item, error) {
+func (r *ItemRepository) FindByID(_ context.Context, workspace platformdomain.WorkspaceID, id string) (domain.Item, error) {
 	r.store.mu.RLock()
 	defer r.store.mu.RUnlock()
 	rec, err := r.workspaceRecord(workspace, id)
@@ -70,7 +71,7 @@ func (r *ItemRepository) FindByID(_ context.Context, workspace domain.WorkspaceI
 	return rec.toDomain(), nil
 }
 
-func (r *ItemRepository) FindAll(_ context.Context, workspace domain.WorkspaceID) ([]domain.Item, error) {
+func (r *ItemRepository) FindAll(_ context.Context, workspace platformdomain.WorkspaceID) ([]domain.Item, error) {
 	r.store.mu.RLock()
 	defer r.store.mu.RUnlock()
 	records, err := readRecords[itemRecord](r.store, itemsTable)
@@ -84,7 +85,7 @@ func (r *ItemRepository) FindAll(_ context.Context, workspace domain.WorkspaceID
 	return storageutil.WorkspaceItems(items, workspace), nil
 }
 
-func (r *ItemRepository) Delete(_ context.Context, workspace domain.WorkspaceID, id string) error {
+func (r *ItemRepository) Delete(_ context.Context, workspace platformdomain.WorkspaceID, id string) error {
 	r.store.mu.Lock()
 	defer r.store.mu.Unlock()
 	if _, err := r.workspaceRecord(workspace, id); err != nil {
@@ -95,13 +96,13 @@ func (r *ItemRepository) Delete(_ context.Context, workspace domain.WorkspaceID,
 
 // workspaceRecord returns the workspace's record with the given ID, from that
 // record's own file. A record in another workspace is treated as missing.
-func (r *ItemRepository) workspaceRecord(workspace domain.WorkspaceID, id string) (itemRecord, error) {
+func (r *ItemRepository) workspaceRecord(workspace platformdomain.WorkspaceID, id string) (itemRecord, error) {
 	rec, err := readRecord[itemRecord](r.store, itemsTable, id)
 	if err != nil {
 		return itemRecord{}, err
 	}
 	if rec.WorkspaceID != workspace {
-		return itemRecord{}, domain.ErrNotFound
+		return itemRecord{}, platformdomain.ErrNotFound
 	}
 	return rec, nil
 }
