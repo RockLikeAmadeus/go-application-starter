@@ -39,7 +39,7 @@ For tests, `internal/testsupport` has two fakes: `testsupport.FixedWorkspace("ws
 
 ## Adding a workspace-scoped entity
 
-The template's sample entity, `Item`, follows every step below, so while the sample is still in your project, read its files alongside this guide (`internal/core/domain/item.go`, `internal/core/app/item_service.go`, the storage adapters' `item_repository.go`). The steps use a made-up `Widget`.
+The template's sample entity, `Item`, follows every step below, so while the sample is still in your project, read its files alongside this guide (`internal/core/product/domain/item.go`, `internal/core/app/item_service.go`, the storage adapters' `item_repository.go`). The steps use a made-up `Widget`.
 
 ### 1. Domain: the entity carries its workspace
 

@@ -38,7 +38,8 @@ linters:
         # Domain is the innermost ring: it may not even see ports.
         domain:
           files:
-            - "**/internal/core/domain/**"
+            - "**/internal/core/platform/domain/**"
+            - "**/internal/core/product/domain/**"
             - "!$test"
           deny:
             - pkg: github.com/RockLikeAmadeus/go-application-starter/internal/core/ports

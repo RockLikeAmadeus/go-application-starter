@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // A gated key's help shows the key by its feature's state on the plan:

@@ -12,7 +12,8 @@ import (
 
 	"github.com/cucumber/godog"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 // registerItemSteps binds the steps of features/items.feature, and the item
@@ -158,7 +159,7 @@ func (w *world) thereAreNoItems(ctx context.Context) error {
 }
 
 func (w *world) iAmToldNotFound() error {
-	if !errors.Is(w.lastErr, domain.ErrNotFound) {
+	if !errors.Is(w.lastErr, platformdomain.ErrNotFound) {
 		return fmt.Errorf("expected not found, got %w", w.lastErr)
 	}
 	return nil

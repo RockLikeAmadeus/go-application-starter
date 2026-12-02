@@ -79,7 +79,8 @@ cmd/server, cmd/starter          entrypoints, which only call bootstrap + an ada
 cmd/desktop                      Wails v3 window around desktop.Open's handler (build tag `desktop`)
 build/desktop/{linux,windows}    the desktop app's packaging (.deb/.rpm/AppImage; NSIS setup program)
 cmd/mobile                       Wails v3 Android app around mobile.Open, plus the Bridge service (build tag `android`)
-internal/core/domain             entities, value rules, domain errors (stdlib only)
+internal/core/platform/domain    the platform's entities and value rules (accounts, sessions, workspaces, plans), and the domain errors (stdlib only)
+internal/core/product/domain     the product's entities and value rules (the sample's Item); may import platform/domain, as platformdomain
 internal/core/ports              interfaces: driving (…Service) + driven (…Repository, Clock, IDGenerator)
 internal/core/app                use cases implementing driving ports (orchestration only)
 internal/adapters/httpapi        REST server (generated strict interface from OpenAPI), SPA serving, and sign-in under `/auth/` (session cookie or bearer token, OIDC routes over its `SignInProvider` interface, dev sign-in in `devsignin` builds, `/auth/native` for the command line)
@@ -105,7 +106,7 @@ test/packaging                   package check: builds the Linux packages and th
 
 ### Rules (enforced by depguard in `.golangci.yml`)
 
-- `core/domain` imports only the stdlib. `core/app` imports `domain` and `ports`, never adapters, `bootstrap`, `config`, `net/http`, `os`, or `database/sql`.
+- `core/platform/domain` imports only the stdlib, and `core/product/domain` only the stdlib and `core/platform/domain`. `core/app` imports `domain` and `ports`, never adapters, `bootstrap`, `config`, `net/http`, `os`, or `database/sql`.
 - Business rules live in `domain`. Use cases in `app` only orchestrate.
 - UIs call the core **only** through driving ports (the `…Service` interfaces in `ports`). Never put business logic in handlers, Cobra commands, Bubble Tea models, or React components.
 - A new storage backend implements the `…Repository` ports, runs each one's `storagetest` contract suite, and is wired (with its readiness check) in `internal/bootstrap` (`.claude/rules/storage.md`).

@@ -20,7 +20,7 @@ func TestSampleFiles(t *testing.T) {
 	// One file from each layer the sample spans must be covered, by itself or by
 	// a directory that contains it.
 	for _, f := range []string{
-		"internal/core/domain/item.go",
+		"internal/core/product/domain/item.go",
 		"internal/core/app/item_service.go",
 		"internal/adapters/storage/memory/item_repository.go",
 		"internal/adapters/cli/item.go",

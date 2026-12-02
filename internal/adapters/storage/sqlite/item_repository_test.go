@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/sqlstore"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 // openItemRepository opens a store on dir, closed when the test ends.

@@ -8,8 +8,8 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/sqlstore"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/storage/storagetest"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 func TestItemRepositoryContractOnSQLite(t *testing.T) {

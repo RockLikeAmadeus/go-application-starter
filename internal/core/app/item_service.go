@@ -7,8 +7,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 // ItemService implements ports.ItemService.
@@ -41,14 +42,14 @@ const itemExport = "item-export"
 
 // itemUsage returns the workspace's entitlements and how many items it has,
 // for checking the items limit.
-func (s *ItemService) itemUsage(ctx context.Context, workspace domain.WorkspaceID) (domain.Entitlements, int, error) {
+func (s *ItemService) itemUsage(ctx context.Context, workspace platformdomain.WorkspaceID) (platformdomain.Entitlements, int, error) {
 	entitlements, err := s.entitlementsProvider.For(ctx, workspace)
 	if err != nil {
-		return domain.Entitlements{}, 0, err
+		return platformdomain.Entitlements{}, 0, err
 	}
 	existing, err := s.repo.FindAll(ctx, workspace)
 	if err != nil {
-		return domain.Entitlements{}, 0, fmt.Errorf("count items: %w", err)
+		return platformdomain.Entitlements{}, 0, fmt.Errorf("count items: %w", err)
 	}
 	return entitlements, len(existing), nil
 }

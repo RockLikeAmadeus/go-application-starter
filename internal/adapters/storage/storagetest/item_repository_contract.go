@@ -6,8 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/core/ports"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/product/domain"
 )
 
 // Factory returns a fresh, empty repository for each subtest.
@@ -15,13 +16,13 @@ type Factory func(t *testing.T) ports.ItemRepository
 
 // workspace is the workspace the contract's items belong to. Keeping
 // workspaces apart is checked by RunWorkspaceIsolation.
-const workspace domain.WorkspaceID = "ws-a"
+const workspace platformdomain.WorkspaceID = "ws-a"
 
 func item(id, name string, offset time.Duration) domain.Item {
 	return itemIn(workspace, id, name, offset)
 }
 
-func itemIn(itemWorkspace domain.WorkspaceID, id, name string, offset time.Duration) domain.Item {
+func itemIn(itemWorkspace platformdomain.WorkspaceID, id, name string, offset time.Duration) domain.Item {
 	return domain.Item{
 		ID:          id,
 		WorkspaceID: itemWorkspace,
@@ -40,11 +41,11 @@ func RunItemRepositoryContract(t *testing.T, newRepo Factory) {
 		RunWorkspaceIsolation(t,
 			func(t *testing.T) ports.WorkspaceRepository[domain.Item] { return newRepo(t) },
 			RecordKind[domain.Item]{
-				New: func(recordWorkspace domain.WorkspaceID, id string) domain.Item {
+				New: func(recordWorkspace platformdomain.WorkspaceID, id string) domain.Item {
 					return itemIn(recordWorkspace, id, "Item "+id, 0)
 				},
 				ID:        func(i domain.Item) string { return i.ID },
-				Workspace: func(i domain.Item) domain.WorkspaceID { return i.WorkspaceID },
+				Workspace: func(i domain.Item) platformdomain.WorkspaceID { return i.WorkspaceID },
 			})
 	})
 
@@ -62,7 +63,7 @@ func RunItemRepositoryContract(t *testing.T, newRepo Factory) {
 
 	t.Run("FindByID missing returns ErrNotFound", func(t *testing.T) {
 		repo := newRepo(t)
-		if _, err := repo.FindByID(ctx, workspace, "missing"); !errors.Is(err, domain.ErrNotFound) {
+		if _, err := repo.FindByID(ctx, workspace, "missing"); !errors.Is(err, platformdomain.ErrNotFound) {
 			t.Fatalf("err = %v, want ErrNotFound", err)
 		}
 	})
@@ -115,14 +116,14 @@ func RunItemRepositoryContract(t *testing.T, newRepo Factory) {
 		if err := repo.Delete(ctx, workspace, "a"); err != nil {
 			t.Fatalf("Delete: %v", err)
 		}
-		if _, err := repo.FindByID(ctx, workspace, "a"); !errors.Is(err, domain.ErrNotFound) {
+		if _, err := repo.FindByID(ctx, workspace, "a"); !errors.Is(err, platformdomain.ErrNotFound) {
 			t.Errorf("FindByID after delete err = %v, want ErrNotFound", err)
 		}
 	})
 
 	t.Run("Delete missing returns ErrNotFound", func(t *testing.T) {
 		repo := newRepo(t)
-		if err := repo.Delete(ctx, workspace, "missing"); !errors.Is(err, domain.ErrNotFound) {
+		if err := repo.Delete(ctx, workspace, "missing"); !errors.Is(err, platformdomain.ErrNotFound) {
 			t.Fatalf("err = %v, want ErrNotFound", err)
 		}
 	})

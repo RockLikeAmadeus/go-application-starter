@@ -7,7 +7,7 @@ import (
 	"net/http"
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/httpapi/openapi"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // Problem type codes. The HTTP client adapter maps these back to domain errors.

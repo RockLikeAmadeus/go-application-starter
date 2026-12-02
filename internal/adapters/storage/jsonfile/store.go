@@ -32,7 +32,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // ErrLocked is the sentinel matched by every *LockedError via errors.Is.

@@ -1,5 +1,3 @@
-// Package domain holds the entities and business rules of the application.
-// It must not import anything outside the standard library.
 package domain
 
 import (
@@ -8,6 +6,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	platformdomain "github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // MaxItemNameLength is the maximum number of characters allowed in an item name.
@@ -17,14 +17,14 @@ const MaxItemNameLength = 200
 // when starting a real project.
 type Item struct {
 	ID          string
-	WorkspaceID WorkspaceID
+	WorkspaceID platformdomain.WorkspaceID
 	Name        string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }
 
-// NewItem builds a valid Item or returns a *ValidationError.
-func NewItem(workspace WorkspaceID, id, name string, now time.Time) (Item, error) {
+// NewItem builds a valid Item or returns a *platformdomain.ValidationError.
+func NewItem(workspace platformdomain.WorkspaceID, id, name string, now time.Time) (Item, error) {
 	name, err := normalizeName(name)
 	if err != nil {
 		return Item{}, err
@@ -52,10 +52,10 @@ func (i *Item) Rename(name string, now time.Time) error {
 func normalizeName(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return "", &ValidationError{Field: "name", Message: "The name cannot be empty."}
+		return "", &platformdomain.ValidationError{Field: "name", Message: "The name cannot be empty."}
 	}
 	if utf8.RuneCountInString(name) > MaxItemNameLength {
-		return "", &ValidationError{Field: "name", Message: "The name cannot be longer than 200 characters."}
+		return "", &platformdomain.ValidationError{Field: "name", Message: "The name cannot be longer than 200 characters."}
 	}
 	return name, nil
 }

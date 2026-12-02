@@ -8,7 +8,7 @@ import (
 
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/oidc"
 	"github.com/RockLikeAmadeus/go-application-starter/internal/adapters/oidc/oidctest"
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 func TestNewDiscoversTheProviderFromItsIssuer(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 func TestNewIdentity_RefusesABlankIssuerOrSubject(t *testing.T) {

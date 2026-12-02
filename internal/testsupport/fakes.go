@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/RockLikeAmadeus/go-application-starter/internal/core/domain"
+	"github.com/RockLikeAmadeus/go-application-starter/internal/core/platform/domain"
 )
 
 // FixedClock is a ports.Clock that only moves when told to.
